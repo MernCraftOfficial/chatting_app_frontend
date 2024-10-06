@@ -1,7 +1,6 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -68,5 +67,27 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+p.user-name,
+p.user-email {
+  background: radial-gradient(
+    circle at 100%,
+    #ca7af8,
+    #b829fa 50%,
+    #ae0dff 75%,
+    #7700ff 75%
+  );
+  background-size: 200% auto;
+  color: #000;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: animatedTextGradient 1.5s linear infinite;
+}
+
+@keyframes animatedTextGradient {
+  to {
+    background-position: 200% center;
   }
 }

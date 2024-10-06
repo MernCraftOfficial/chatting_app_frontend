@@ -1,5 +1,7 @@
+"use client";
 import { Button } from "../ui/button";
-import { UserAvatar } from "./userMenu";
+import { FriendAvatar } from "./friends";
+import { GroupAvatar } from "./groups";
 import {
   Phone,
   Github,
@@ -8,7 +10,11 @@ import {
   Eraser,
   Video,
   User,
-  ChevronLeft,
+  Paperclip,
+  SendHorizontal,
+  ArrowLeft,
+  SmilePlus,
+  Mic,
   EllipsisVertical,
 } from "lucide-react";
 
@@ -23,31 +29,81 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
+
+import { Textarea } from "../ui/textarea";
+import { cn } from "@/lib/utils";
+import { Label } from "../ui/label";
+import { Input } from "../ui/input";
+import { ScrollArea } from "../ui/scroll-area";
+import { useActiveChat } from "@/custom-hooks/chatboard/useActiveChat";
+import { UChatIcon } from "./uchatIcon";
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
+
 export function ChatArea() {
+  const { activeChat } = useActiveChat();
+
+  if (!activeChat) {
+    return <NoActiveChat />;
+  }
+
   return (
     <>
       <MenuBar />
-      <section>MenuBar</section>
+      <section className="w-full h-full flex">
+        <ScrollArea className="h-screen w-full">
+          <div className="p-4 block">
+            <span className="block text-center text-xs opacity-50">
+              hey there
+            </span>
+          </div>
+        </ScrollArea>
+      </section>
+      <section className="absolute w-full bottom-0 flex justify-center items-center">
+        <MessageInput />
+      </section>
     </>
   );
 }
 
 function MenuBar() {
+  const { activeChat, setActiveChat } = useActiveChat();
+  const isGroup = activeChat?.isGroup;
   return (
-    <ul className="flex justify-between items-center border-b border-collapse">
+    <ul className="flex justify-between items-center border-b border-collapse py-1">
       <li className="flex justify-center items-center">
         <Button
           variant={"ghost"}
           size={"sm"}
           className="px-1 group hover:bg-transparent"
+          onClick={() => setActiveChat(null)}
         >
-          <ChevronLeft className="opacity-50 group-hover:opacity-100" />
+          <ArrowLeft className="opacity-50 group-hover:opacity-100" />
         </Button>
-        <UserAvatar
-          className="w-[32px] h-[32px] cursor-pointer"
-          userName={true}
-          userEmail={true}
-        />
+        {isGroup ? (
+          <GroupAvatar
+            className="w-[32px] h-[32px] cursor-pointer"
+            title={activeChat?.title}
+            description={activeChat?.description}
+            profilePictureUrl={activeChat?.profilePictureUrl}
+          />
+        ) : (
+          <FriendAvatar
+            username={activeChat?.username}
+            email={activeChat?.email}
+            profilePictureUrl={activeChat?.profilePictureUrl}
+            status={activeChat?.status ?? "INACTIVE"}
+          />
+        )}
       </li>
       <li>
         <MoreOptions />
@@ -111,5 +167,97 @@ export function MoreOptions() {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+function MessageInput() {
+  const { activeChat } = useActiveChat();
+  const [textAreaValue, setTextAreaValue] = useState<string>("");
+  const [attachment, setAttachment] = useState<string>("");
+  const handleFormSumbit = (e: FormEvent) => {
+    e.preventDefault();
+    setTextAreaValue("");
+  };
+  const handleTextAreaChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
+    setTextAreaValue(e.target.value);
+  };
+
+  return (
+    <form
+      id="chatForm"
+      className="w-full flex justify-center items-center gap-1 p-2"
+      onSubmit={handleFormSumbit}
+    >
+      <div className="group relative w-full flex justify-center items-center">
+        <EmojiDrawer />
+        <Textarea
+          placeholder="Type Your Message Here..."
+          className={cn(
+            "rounded-full min-h-10 max-h-20 resize-y pl-10 overflow-hidden"
+          )}
+          value={textAreaValue}
+          onChange={handleTextAreaChange}
+          rows={1}
+          data-gramm="true"
+          data-gramm_editor="true"
+          data-enable-grammarly="true"
+        />
+        <Label
+          htmlFor="file"
+          className="flex justify-center items-center cursor-pointer absolute right-2"
+        >
+          <Paperclip className="opacity-70 hover:opacity-100" />
+          <Input type="file" id="file" className="hidden" />
+        </Label>
+      </div>
+      <Button
+        type="submit"
+        variant="secondary"
+        className="h-10 w-10 rounded-full p-3"
+      >
+        <SendHorizontal />
+      </Button>
+    </form>
+  );
+}
+
+function NoActiveChat() {
+  return (
+    <section className="w-full h-full flex justify-center items-center flex-col">
+      <p>
+        <UChatIcon />
+      </p>
+      <p>NO CHAT IS ACTIVE</p>
+    </section>
+  );
+}
+
+export function EmojiDrawer() {
+  return (
+    <Drawer>
+      <DrawerTrigger asChild>
+        <Button
+          variant="secondary"
+          className="rounded-full p-0 absolute left-2 cursor-pointer opacity-70 hover:opacity-100"
+        >
+          <SmilePlus className="absolute left-0" />
+        </Button>
+      </DrawerTrigger>
+      <DrawerContent>
+        <div className="mx-auto w-full max-w-sm">
+          <DrawerHeader>
+            <DrawerTitle>Move Goal</DrawerTitle>
+            <DrawerDescription>Set your daily activity goal.</DrawerDescription>
+          </DrawerHeader>
+
+          <DrawerFooter>
+            <Button>Submit</Button>
+            <DrawerClose asChild>
+              <Button variant="outline">Cancel</Button>
+            </DrawerClose>
+          </DrawerFooter>
+        </div>
+      </DrawerContent>
+    </Drawer>
   );
 }

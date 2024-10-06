@@ -1,9 +1,10 @@
 import Link from "next/link";
 
 export function UChatIcon() {
-  return <UChatText />;
+  return <UChatLink />;
 }
-export function UChatText() {
+
+function UChatLink() {
   return (
     <Link href="/" className=" text-2xl font-extrabold text-tertiary">
       UChat

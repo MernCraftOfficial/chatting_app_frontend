@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider, ThemeToggleButton } from "@/components/themeProvider";
-import UserProvider from "@/components/userProvider";
+// import "@/styles/sass.scss";
+import { ThemeProvider } from "@/components/themeProvider";
+import { UserProvider } from "@/components/providers";
 
 const inter = Inter({ subsets: ["latin"] });
 

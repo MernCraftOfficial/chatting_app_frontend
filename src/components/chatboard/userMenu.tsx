@@ -131,23 +131,26 @@ export function UserAvatar({
   userName,
   userEmail,
 }: {
-  className?: String;
+  className?: string;
   userName?: boolean;
   userEmail?: boolean;
 }) {
   return (
     <div className="flex justify-center items-center">
-      <Avatar className={cn(className)}>
-        <AvatarImage
-          src="https://github.com/shadcn.png"
-          alt="user profile picture"
-        />
-        <AvatarFallback>DP</AvatarFallback>
-      </Avatar>
+      <div className="relative">
+        <Avatar className={cn(className)}>
+          <AvatarImage
+            src="https://github.com/shadcn.png"
+            alt="user profile picture"
+          />
+          <AvatarFallback className="text-foreground">DP</AvatarFallback>
+        </Avatar>
+      </div>
+
       {(userName || userEmail) && (
-        <div className="userEmail userName px-2 flex justify-center flex-col items-start gap-0 text-xs opacity-70">
-          {userName && <p>Mohit</p>}
-          {userEmail && <p>mohit@gmail.com</p>}
+        <div className="user-details px-2 flex justify-center flex-col items-start gap-0 text-xs text-tertiary font-bold">
+          {userName && <p className="user-name inline">Mohit</p>}
+          {userEmail && <p className="user-email inline">mohit@gmail.com</p>}
         </div>
       )}
     </div>
