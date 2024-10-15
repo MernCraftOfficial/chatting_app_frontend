@@ -24,7 +24,9 @@ const config = {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
-        tertiary: "var(--tertiary)",
+        busy: "var(--busy)",
+        active: "var(--active)",
+        away: "var(--away)",
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
@@ -52,6 +54,10 @@ const config = {
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
+        },
+        highlight: {
+          DEFAULT: "var(--highlight)",
+          foreground: "var(--highlight-foreground)",
         },
       },
       borderRadius: {

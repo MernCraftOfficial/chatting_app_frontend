@@ -1,10 +1,7 @@
 import { createContext, useContext, FC, ReactNode, useState } from "react";
+import { Username, UserStatus, UserRoles } from "@/types/common";
 
-type UserRoles = "SUPER_ADMIN" | "ADMIN" | "USER" | "GUEST";
-type UserStatus = "ACTIVE" | "BUSY" | "INACTIVE";
-type Username = { firstname?: string; lastname?: String };
-
-interface User {
+export interface User {
   id: string;
   username?: Username | null;
   email: string;
@@ -86,7 +83,7 @@ export const Provider: FC<UserProviderProps> = ({ children }) => {
 export const useUser = () => {
   const context = useContext(UserContext);
   if (!context) {
-    throw new Error("Context is null");
+    throw new Error("User context is null");
   }
   return context;
 };

@@ -1,4 +1,5 @@
 "use client";
+import React from "react";
 import { Button } from "../ui/button";
 import { FriendAvatar } from "./friends";
 import { GroupAvatar } from "./groups";
@@ -77,9 +78,8 @@ export function ChatArea() {
 
 function MenuBar() {
   const { activeChat, setActiveChat } = useActiveChat();
-  const isGroup = activeChat?.isGroup;
   return (
-    <ul className="flex justify-between items-center border-b border-collapse py-1">
+    <ul className="flex justify-between items-center border-b border-collapse py-2">
       <li className="flex justify-center items-center">
         <Button
           variant={"ghost"}
@@ -89,7 +89,7 @@ function MenuBar() {
         >
           <ArrowLeft className="opacity-50 group-hover:opacity-100" />
         </Button>
-        {isGroup ? (
+        {activeChat?.isGroup ? (
           <GroupAvatar
             className="w-[32px] h-[32px] cursor-pointer"
             title={activeChat?.title}
@@ -101,7 +101,7 @@ function MenuBar() {
             username={activeChat?.username}
             email={activeChat?.email}
             profilePictureUrl={activeChat?.profilePictureUrl}
-            status={activeChat?.status ?? "INACTIVE"}
+            status={activeChat?.status ?? "OFFLINE"}
           />
         )}
       </li>
@@ -174,9 +174,11 @@ function MessageInput() {
   const { activeChat } = useActiveChat();
   const [textAreaValue, setTextAreaValue] = useState<string>("");
   const [attachment, setAttachment] = useState<string>("");
+  const [recording, setRecording] = useState<string>("");
   const handleFormSumbit = (e: FormEvent) => {
     e.preventDefault();
     setTextAreaValue("");
+    console.log("clicked");
   };
   const handleTextAreaChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
     setTextAreaValue(e.target.value);
@@ -210,13 +212,17 @@ function MessageInput() {
           <Input type="file" id="file" className="hidden" />
         </Label>
       </div>
-      <Button
-        type="submit"
-        variant="secondary"
-        className="h-10 w-10 rounded-full p-3"
-      >
-        <SendHorizontal />
-      </Button>
+      {textAreaValue ? (
+        <Button
+          type="submit"
+          variant="secondary"
+          className="h-10 w-10 rounded-full p-3"
+        >
+          <SendHorizontal />
+        </Button>
+      ) : (
+        <RecordingButton />
+      )}
     </form>
   );
 }
@@ -227,7 +233,7 @@ function NoActiveChat() {
       <p>
         <UChatIcon />
       </p>
-      <p>NO CHAT IS ACTIVE</p>
+      <p>NO ACTIVE CHAT</p>
     </section>
   );
 }
@@ -259,5 +265,17 @@ export function EmojiDrawer() {
         </div>
       </DrawerContent>
     </Drawer>
+  );
+}
+
+function RecordingButton() {
+  return (
+    <Button
+      type="button"
+      variant="secondary"
+      className="h-10 w-10 rounded-full p-3"
+    >
+      <Mic />
+    </Button>
   );
 }

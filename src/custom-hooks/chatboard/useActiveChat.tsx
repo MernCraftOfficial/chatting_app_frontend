@@ -6,16 +6,18 @@ import {
   useContext,
   useState,
 } from "react";
-import { FriendStatus } from "./useFriends";
+import { FriendStatus, Username } from "@/types/common";
+import { Friend } from "./useFriends";
 
-interface ActiveChat {
+export interface ActiveChat {
   _id: string;
-  username?: string;
+  username?: Username;
   email?: string;
   title?: string;
   description?: string;
   isGroup: boolean;
   status?: FriendStatus;
+  members?: Array<string>;
   profilePictureUrl: string;
   lastSeen?: Date;
   language: string;
@@ -31,19 +33,7 @@ interface ActiveChatContextProps {
 const ActiveChatContext = createContext<ActiveChatContextProps | null>(null);
 
 export function Provider({ children }: { children: ReactNode }) {
-  const [activeChat, setActiveChat] = useState<ActiveChat | null>({
-    _id: "mohit",
-    username: "mohit",
-    email: "mohit",
-    title: "mohit",
-    description: "mohit",
-    isGroup: false,
-    profilePictureUrl: "mohit",
-    lastSeen: new Date(),
-    language: "mohit",
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  });
+  const [activeChat, setActiveChat] = useState<ActiveChat | null>(null);
   return (
     <ActiveChatContext.Provider value={{ activeChat, setActiveChat }}>
       {children}
@@ -54,7 +44,7 @@ export function Provider({ children }: { children: ReactNode }) {
 export const useActiveChat = () => {
   const context = useContext(ActiveChatContext);
   if (context === null) {
-    throw new Error("Context is null");
+    throw new Error("Active chat Context is null");
   }
 
   return context;

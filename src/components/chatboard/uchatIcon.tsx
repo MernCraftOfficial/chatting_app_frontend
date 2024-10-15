@@ -6,7 +6,7 @@ export function UChatIcon() {
 
 function UChatLink() {
   return (
-    <Link href="/" className=" text-2xl font-extrabold text-tertiary">
+    <Link href="/" className=" text-2xl font-extrabold">
       UChat
     </Link>
   );

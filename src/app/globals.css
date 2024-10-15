@@ -28,6 +28,12 @@
     --chart-3: 197 37% 24%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
+    /* new variables */
+    --highlight: #e4e4e7;
+    --highlight-foreground: black;
+    --busy: #f87171;
+    --active: #4ade80;
+    --away: #facc15;
   }
 
   .dark {
@@ -57,7 +63,11 @@
     --chart-5: 340 75% 55%;
 
     /* new custom variables */
-    --tertiary: #d4d4d8;
+    --highlight: #27272a;
+    --highlight-foreground: white;
+    --busy: #ef4444;
+    --active: #22c55e;
+    --away: #eab308;
   }
 }
 
@@ -70,7 +80,7 @@
   }
 }
 
-p.user-name,
+/* p.user-name,
 p.user-email {
   background: radial-gradient(
     circle at 100%,
@@ -90,4 +100,4 @@ p.user-email {
   to {
     background-position: 200% center;
   }
-}
+} */

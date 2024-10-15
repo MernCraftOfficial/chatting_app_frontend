@@ -17,5 +17,5 @@ export function middleware(request: NextRequest) {
 
 // Define the paths to which the middleware applies
 export const config = {
-  matcher: ["/uchat/:path*"],
+  matcher: ["/xyz/uchat/:path*"],
 };

@@ -1,11 +1,13 @@
 import { createContext, ReactNode, useContext, useState } from "react";
 
-interface Group {
+export interface Group {
   _id: string;
   title: string;
   description: string;
   profilePictureUrl: string;
-  members: Array<String>;
+  language: string;
+  groupAdmin: Array<string>;
+  members: Array<string>;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -32,7 +34,7 @@ export function Provider({ children }: { children: ReactNode }) {
 export const useGroups = () => {
   const context = useContext(GroupContext);
   if (context === null) {
-    throw new Error("Context is null");
+    throw new Error("Group context is null");
   }
   return context;
 };

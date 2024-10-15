@@ -1,10 +1,11 @@
 import { createContext, ReactNode, useContext, useState } from "react";
+import { FriendStatus, Username } from "@/types/common";
 
-export type FriendStatus = "ACTIVE" | "BUSY" | "INACTIVE";
+const FriendContext = createContext<FriendContextProps | null>(null);
 
 export interface Friend {
   _id: string;
-  username: string;
+  username: Username;
   email: string;
   profilePictureUrl: string;
   status: FriendStatus;
@@ -22,8 +23,6 @@ interface FriendContextProps {
   removeFriend: (id: String) => null | void;
   blockFriend: (id: String) => null | void;
 }
-
-const FriendContext = createContext<FriendContextProps | null>(null);
 
 export function Provider({ children }: { children: ReactNode }) {
   const [friends, setFriends] = useState<Friend[] | null>(null);
@@ -43,8 +42,7 @@ export function Provider({ children }: { children: ReactNode }) {
 export const useFriends = () => {
   const context = useContext(FriendContext);
   if (!context) {
-    throw new Error("Context is null");
+    throw new Error("Friend context is null");
   }
-
   return context;
 };

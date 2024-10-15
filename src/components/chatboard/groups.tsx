@@ -1,49 +1,62 @@
 import * as React from "react";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
-import { SearchInput } from "./search";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Badge } from "../ui/badge";
 import { cn } from "@/lib/utils";
-
-const groups = [
-  { _id: 1, name: "group name", email: "mohit@gmail.com" },
-  { _id: 2, name: "group name", email: "mohit@gmail.com" },
-  { _id: 3, name: "group name", email: "mohit@gmail.com" },
-  { _id: 4, name: "group name", email: "mohit@gmail.com" },
-  { _id: 5, name: "group name", email: "mohit@gmail.com" },
-  { _id: 6, name: "group name", email: "mohit@gmail.com" },
-  { _id: 7, name: "group name", email: "mohit@gmail.com" },
-  { _id: 8, name: "group name", email: "mohit@gmail.com" },
-  { _id: 9, name: "group name", email: "mohit@gmail.com" },
-  { _id: 10, name: "group name", email: "mohit@gmail.com" },
-];
+import {
+  ActiveChat,
+  useActiveChat,
+} from "@/custom-hooks/chatboard/useActiveChat";
+import { useSearch } from "@/custom-hooks/chatboard/useSearch";
+import { Group } from "@/custom-hooks/chatboard/useGroups";
+import { Button } from "../ui/button";
+import { profileBackground } from "@/helpers/profileBackgroundColor";
 
 export function GroupsList() {
+  const { search } = useSearch();
+  const groupList = search?.searchedGroup;
+
+  if (!groupList || groupList?.length === 0) {
+    return <NoGroupFound searchValue={search?.searchValue ?? null} />;
+  }
+
   return (
     <>
-      <SearchInput tab="group" />
-
       <ScrollArea className="rounded-md border h-[calc(100vh-160px)]">
-        <div className="p-2">
-          {groups.map((group) => (
-            <div key={group._id}>
-              <GroupBlock group={group} />
-              <Separator />
-            </div>
-          ))}
-        </div>
+        {groupList?.map((group) => (
+          <div key={group._id}>
+            <GroupBlock group={group} />
+          </div>
+        ))}
       </ScrollArea>
     </>
   );
 }
 
-export function GroupBlock({ group }: { group: any }) {
+export function GroupBlock({ group }: { group: Group }) {
+  const { activeChat, setActiveChat } = useActiveChat();
+  const activeGroup: ActiveChat = {
+    _id: group?._id,
+    title: group?.title,
+    description: group?.description,
+    isGroup: true,
+    profilePictureUrl: group?.profilePictureUrl,
+    language: group?.language,
+    members: group?.members,
+    createdAt: group?.createdAt,
+    updatedAt: group?.updatedAt,
+  };
+
   return (
     <div
-      className="text-sm flex justify-between gap-2 items-center cursor-pointer p-2 chat-groups-profile hover:opacity-80"
-      id={`member_${group._id}`}
+      className={`mr-[10px] ${
+        activeChat?._id === group._id
+          ? "!bg-highlight !text-highlight-foreground"
+          : ""
+      } text-sm flex justify-between gap-2 items-center cursor-pointer p-2 chat-members-profile hover:opacity-80 `}
+      id={`group_${group._id}`}
+      onClick={() => setActiveChat(activeGroup)}
     >
       <div className="flex justify-start gap-2 items-center">
         <GroupAvatar
@@ -72,6 +85,9 @@ export function GroupAvatar({
   description?: string;
   profilePictureUrl?: string;
 }) {
+  const avatarBackground: string =
+    profileBackground[title?.charAt(0)?.toLowerCase() ?? "a"] ?? "yellow";
+
   return (
     <div className="flex justify-center items-center">
       <Avatar className={cn(className)}>
@@ -81,15 +97,37 @@ export function GroupAvatar({
           src={profilePictureUrl}
           alt="user profile picture"
         />
-        <AvatarFallback className="text-foreground">DP</AvatarFallback>
+        <AvatarFallback
+          className="text-foreground"
+          style={{ backgroundColor: avatarBackground }}
+        >
+          {title?.substring(0, 2).toUpperCase()}
+        </AvatarFallback>
       </Avatar>
 
       {(title || description) && (
-        <div className="user-details px-2 flex justify-center flex-col items-start gap-0 text-xs text-tertiary font-bold">
+        <div className="user-details px-2 flex justify-center flex-col items-start gap-0 text-xs font-bold">
           {title && <p className="user-name inline">{title}</p>}
           {description && <p className="user-email inline">{description}</p>}
         </div>
       )}
+    </div>
+  );
+}
+
+function NoGroupFound({ searchValue }: { searchValue: string | null }) {
+  return (
+    <div className="flex flex-col justify-center gap-5 items-center p-3 text-center rounded-md border h-[calc(100vh-160px)]">
+      {searchValue && (
+        <>
+          <p>
+            No Group found with <b>"{searchValue}"</b> in your list
+          </p>
+          <Button>search globally</Button>
+        </>
+      )}
+
+      {!searchValue && <p>No group found</p>}
     </div>
   );
 }
