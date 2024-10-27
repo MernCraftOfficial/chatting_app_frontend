@@ -4,21 +4,26 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Badge } from "../ui/badge";
 import { cn } from "@/lib/utils";
+import { UserPlus } from "lucide-react";
 import {
   ActiveChat,
   useActiveChat,
 } from "@/custom-hooks/chatboard/useActiveChat";
-import { Friend } from "@/custom-hooks/chatboard/useFriends";
+import { Friend, useFriends } from "@/custom-hooks/chatboard/useFriends";
 import { FriendStatus, Username } from "@/types/common";
-import { useSearch } from "@/custom-hooks/chatboard/useSearch";
+import { useSearch, UseStateProps } from "@/custom-hooks/chatboard/useSearch";
 import { Button } from "../ui/button";
-import Image from "next/image";
 import { profileBackground } from "@/helpers/profileBackgroundColor";
+import { getUser } from "./apiCalls";
 
 export function FriendsList() {
   const { search } = useSearch();
-  const friendList = search?.searchedUser;
+  const { addFriend } = useFriends();
+  const handleClick = (friend: Friend) => {
+    if (search?.apiCall) addFriend(friend);
+  };
 
+  const friendList = search?.searchedUser;
   if (!friendList || friendList?.length === 0) {
     return <NoFriendFound searchValue={search?.searchValue ?? null} />;
   }
@@ -27,7 +32,7 @@ export function FriendsList() {
     <>
       <ScrollArea className="rounded-md border h-[calc(100vh-160px)]">
         {friendList?.map((friend: Friend) => (
-          <div key={friend._id}>
+          <div key={friend._id} onClick={() => handleClick(friend)}>
             <FriendBlock friend={friend} />
           </div>
         ))}
@@ -140,24 +145,34 @@ export function FriendAvatar({
 }
 
 function NoFriendFound({ searchValue }: { searchValue: string | null }) {
+  const { setSearch } = useSearch();
+  const handleButtonClick = async () => {
+    const response = await getUser(searchValue);
+    setSearch((prev: UseStateProps) => ({
+      ...prev,
+      apiCall: true,
+      searchValue: null,
+      searchedUser: response,
+    }));
+
+    if (response) {
+      const { addFriend } = useFriends();
+      addFriend(response);
+    }
+  };
+
   return (
     <div className="flex flex-col justify-center gap-5 items-center p-3 text-center rounded-md border h-[calc(100vh-160px)]">
       {searchValue ? (
         <>
           <p>
-            No Group found with <b>"{searchValue}"</b> in your list
+            No Friend found with <b>"{searchValue}"</b> in your list
           </p>
-          <Button>Search Globally</Button>
+          <Button onClick={handleButtonClick}>Search Globally</Button>
         </>
       ) : (
         <>
-          <Image
-            src="/images/empty.png"
-            height={100}
-            width={100}
-            alt="empty"
-            className="w-full h-full object-contain"
-          />
+          <p>No Friend Found!</p>
         </>
       )}
     </div>

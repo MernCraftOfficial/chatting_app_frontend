@@ -36,20 +36,12 @@ export function SearchInput({ activeTab }: { activeTab: string }) {
         }) ?? null;
 
       setSearch({
+        apiCall: false,
         searchValue: searchValue ?? null,
         searchedUser: friendList,
         searchedGroup: groupList,
       });
     }, 500);
-
-    // fetch(`${serverRoot}/${tab}?search=${search}`, {
-    //   signal: signal,
-    // })
-    //   .then((response) => response.json())
-    //   .then((response) => {
-    //     setUserList(response.user);
-    //     // handle success
-    //   });
 
     return () => {
       // cancel the request before component unmounts

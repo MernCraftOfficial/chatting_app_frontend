@@ -3,6 +3,7 @@ import { Friend, useFriends } from "./useFriends";
 import { Group, useGroups } from "./useGroups";
 
 export interface UseStateProps {
+  apiCall: boolean;
   searchValue: string | null;
   searchedUser: Friend[] | null;
   searchedGroup: Group[] | null;
@@ -10,7 +11,9 @@ export interface UseStateProps {
 
 interface SearchContextProps {
   search: UseStateProps | null;
-  setSearch: (searchValue: UseStateProps | null) => null | void;
+  setSearch: (
+    searchValue: UseStateProps | ((prev: UseStateProps) => UseStateProps) | null
+  ) => null | void;
 }
 
 const SearchContext = createContext<SearchContextProps | null>(null);
@@ -19,6 +22,7 @@ export function Provider({ children }: { children: ReactNode }) {
   const { friends } = useFriends();
   const { groups } = useGroups();
   const [search, setSearch] = useState<UseStateProps | null>({
+    apiCall: false,
     searchValue: null,
     searchedUser: friends,
     searchedGroup: groups,

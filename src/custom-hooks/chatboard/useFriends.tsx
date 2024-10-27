@@ -20,15 +20,28 @@ interface FriendContextProps {
   friends: Friend[] | null;
   setFriends: (friends: Friend[]) => null | void;
   addFriend: (friend: Friend) => null | void;
-  removeFriend: (id: String) => null | void;
-  blockFriend: (id: String) => null | void;
+  removeFriend: (id: string) => null | void;
+  blockFriend: (id: string) => null | void;
 }
 
 export function Provider({ children }: { children: ReactNode }) {
   const [friends, setFriends] = useState<Friend[] | null>(null);
 
-  const addFriend = () => null;
-  const removeFriend = () => null;
+  const addFriend = (friend: Friend) => {
+    setFriends((prev) => [...(prev ?? []), friend]);
+  };
+
+  const removeFriend = (id: string) => {
+    const friendList = friends?.filter(function (friend) {
+      if (friend._id === id) {
+        return false;
+      }
+      return true;
+    });
+
+    setFriends(friendList ?? []);
+  };
+
   const blockFriend = () => null;
   return (
     <FriendContext.Provider
