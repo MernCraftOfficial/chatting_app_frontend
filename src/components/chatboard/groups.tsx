@@ -8,10 +8,15 @@ import {
   ActiveChat,
   useActiveChat,
 } from "@/custom-hooks/chatboard/useActiveChat";
-import { useSearch } from "@/custom-hooks/chatboard/useSearch";
+import {
+  CallFrom,
+  useSearch,
+  UseStateProps,
+} from "@/custom-hooks/chatboard/useSearch";
 import { Group } from "@/custom-hooks/chatboard/useGroups";
 import { Button } from "../ui/button";
 import { profileBackground } from "@/helpers/profileBackgroundColor";
+import { getGroupBySearchValue } from "./apiCalls";
 
 export function GroupsList() {
   const { search } = useSearch();
@@ -116,18 +121,42 @@ export function GroupAvatar({
 }
 
 function NoGroupFound({ searchValue }: { searchValue: string | null }) {
+  const { search, setSearch } = useSearch();
+  const handleButtonClick = async () => {
+    const response: Group[] = await getGroupBySearchValue(searchValue);
+    let apiCallFrom: Set<CallFrom> | null = null;
+
+    if (search?.apiCallFrom) {
+      apiCallFrom = search?.apiCallFrom;
+      apiCallFrom.add("GROUPS");
+    } else {
+      apiCallFrom = new Set();
+      apiCallFrom.add("GROUPS");
+    }
+
+    setSearch((prev: UseStateProps | null) => ({
+      apiCall: true,
+      apiCallFrom: apiCallFrom,
+      searchValue: searchValue,
+      searchedUser: prev?.searchedUser ?? [],
+      searchedGroup: response,
+    }));
+  };
   return (
     <div className="flex flex-col justify-center gap-5 items-center p-3 text-center rounded-md border h-[calc(100vh-160px)]">
-      {searchValue && (
+      {searchValue &&
+      (!search?.apiCall || !search?.apiCallFrom?.has("GROUPS")) ? (
         <>
           <p>
             No Group found with <b>"{searchValue}"</b> in your list
           </p>
-          <Button>search globally</Button>
+          <Button onClick={handleButtonClick}>search globally</Button>
+        </>
+      ) : (
+        <>
+          <p>No Group Found!</p>
         </>
       )}
-
-      {!searchValue && <p>No group found</p>}
     </div>
   );
 }

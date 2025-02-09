@@ -35,7 +35,21 @@ interface UserProviderProps {
 
 const UserContext = createContext<UserContextProps | null>(null);
 export const Provider: FC<UserProviderProps> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>({
+    id: "user_456",
+    username: { firstname: "xyz", lastname: "asfd;;" },
+    email: "john.doe@example.com",
+    profilePictureUrl: "https://example.com/profiles/john_doe.jpg",
+    status: "ACTIVE", // Assuming UserStatus is an enum with values like 'online', 'offline', etc.
+    lastSeen: new Date("2024-12-14T10:30:00Z"),
+    language: "en",
+    createdAt: new Date("2023-01-01T12:00:00Z"),
+    updatedAt: new Date("2024-12-14T11:00:00Z"),
+    groupRole: "ADMIN", // Assuming UserRoles is an enum with values like 'admin', 'member', etc.
+    isVerified: true,
+    jwtToken:
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiOWY4MmE3YjUtZDRlNi00YzMzLTkyNTQtZGM0YTQ1ZjllMTIzIiwiaWF0IjoxNjk1MDA4NjAwLCJleHAiOjE2OTUwOTUwMDB9.7HB_Y5s3HkWaSFeKXcvHcTnQ-j7jzv7dHoS5WtUpAAw", // Example token
+  });
   const setEmail = (email: String) => {
     return null;
   };

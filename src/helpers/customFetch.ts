@@ -1,3 +1,6 @@
+import { exit } from "process";
+import { toast } from "sonner";
+
 type Methods = "POST" | "GET" | "PUT" | "PATCH" | "OPTIONS" | "HEAD" | "DELETE";
 
 export interface fetchProps {
@@ -33,10 +36,12 @@ export async function customFetch({
   try {
     result = await fetch(url, options);
     result = await result.json();
-  } catch (error) {
-    result = null;
-    console.error(error);
-  } finally {
-    return result;
+  } catch (error: any) {
+    toast("API Error", {
+      description: error.message,
+    });
+    exit;
   }
+
+  return result;
 }

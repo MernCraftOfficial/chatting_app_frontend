@@ -7,8 +7,6 @@ import { useState } from "react";
 
 export function TabList() {
   const [activeTab, setActiveTab] = useState<string>("friends");
-  const tab1 = process.env.TAB1;
-  const tab2 = process.env.TAB2;
   return (
     <>
       <Tabs

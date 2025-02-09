@@ -4,6 +4,8 @@ import { Provider as ProvideActiveChat } from "@/custom-hooks/chatboard/useActiv
 import { Provider as ProvideGroups } from "@/custom-hooks/chatboard/useGroups";
 import { Provider as ProvideFriends } from "@/custom-hooks/chatboard/useFriends";
 import { Provider as ProviderSearch } from "@/custom-hooks/chatboard/useSearch";
+import { Provider as ProviderQuery } from "@/custom-hooks/useQuery";
+import { Provider as ProviderMessage } from "@/custom-hooks/chatboard/useMessages";
 import { ReactNode } from "react";
 
 export function UserProvider({ children }: { children: ReactNode }) {
@@ -24,4 +26,12 @@ export function FriendsProvider({ children }: { children: ReactNode }) {
 
 export function SearchProvider({ children }: { children: ReactNode }) {
   return <ProviderSearch>{children}</ProviderSearch>;
+}
+
+export function QueryProvider({ children }: { children: ReactNode }) {
+  return <ProviderQuery>{children}</ProviderQuery>;
+}
+
+export function MessageProvider({ children }: { children: ReactNode }) {
+  return <ProviderMessage>{children}</ProviderMessage>;
 }

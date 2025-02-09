@@ -101,3 +101,45 @@ p.user-email {
     background-position: 200% center;
   }
 } */
+
+.dark p.error {
+  background-color: #b91c1c;
+  color: #fecaca;
+  padding: 16px;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.light p.error {
+  background-color: #fecaca;
+  color: #b91c1c;
+  padding: 16px;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.message-layout {
+  display: flex;
+  padding: 10px 10px;
+  align-items: center;
+  width: 100%;
+}
+
+.message-from {
+  justify-content: left;
+}
+
+.message-to {
+  justify-content: right;
+}
+
+.message-to .message-body {
+  padding: 1vw;
+  background-color: black;
+  color: #2dd4bf;
+}
+
+.message-from .message-body {
+  padding: 1vw;
+  background-color: rgba(0, 0, 0, 0.5);
+}

@@ -49,23 +49,37 @@ import { ScrollArea } from "../ui/scroll-area";
 import { useActiveChat } from "@/custom-hooks/chatboard/useActiveChat";
 import { UChatIcon } from "./uchatIcon";
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
+import { useMessages } from "@/custom-hooks/chatboard/useMessages";
 
 export function ChatArea() {
   const { activeChat } = useActiveChat();
+  const { messages } = useMessages();
 
   if (!activeChat) {
     return <NoActiveChat />;
   }
+
+  const activeMessages = messages?.[activeChat._id];
 
   return (
     <>
       <MenuBar />
       <section className="w-full h-full flex">
         <ScrollArea className="h-screen w-full">
-          <div className="p-4 block">
-            <span className="block text-center text-xs opacity-50">
-              hey there
-            </span>
+          <div className="p-4 flex items-center justify-center flex-col">
+            {activeMessages?.map((message) => (
+              <div
+                className={`message-layout ${
+                  message.from !== activeChat._id
+                    ? "message-to"
+                    : "message-from"
+                }`}
+              >
+                <span className="message-body block text-center text-xs opacity-50">
+                  {message.message}
+                </span>
+              </div>
+            ))}
           </div>
         </ScrollArea>
       </section>

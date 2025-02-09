@@ -3,6 +3,7 @@ import {
   ActiveChatProvider,
   FriendsProvider,
   GroupsProvider,
+  MessageProvider,
   SearchProvider,
 } from "@/components/providers";
 import { ReactNode } from "react";
@@ -15,8 +16,10 @@ export default function UChatLayout({
       <GroupsProvider>
         <SearchProvider>
           <ActiveChatProvider>
-            <NavBar />
-            {children}
+            <MessageProvider>
+              <NavBar />
+              {children}
+            </MessageProvider>
           </ActiveChatProvider>
         </SearchProvider>
       </GroupsProvider>

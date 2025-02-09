@@ -3,7 +3,8 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 // import "@/styles/sass.scss";
 import { ThemeProvider } from "@/components/themeProvider";
-import { UserProvider } from "@/components/providers";
+import { QueryProvider, UserProvider } from "@/components/providers";
+import { Toaster } from "@/components/ui/sonner";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -28,9 +29,10 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
-            {children}
+            <QueryProvider>{children}</QueryProvider>
           </ThemeProvider>
         </UserProvider>
+        <Toaster position="bottom-center" />
       </body>
     </html>
   );

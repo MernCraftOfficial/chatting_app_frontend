@@ -2,6 +2,7 @@ import { Input } from "../ui/input";
 import { Friend, useFriends } from "@/custom-hooks/chatboard/useFriends";
 import { Group, useGroups } from "@/custom-hooks/chatboard/useGroups";
 import { useSearch } from "@/custom-hooks/chatboard/useSearch";
+import { useEffect } from "react";
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 export function SearchInput({ activeTab }: { activeTab: string }) {
@@ -10,38 +11,52 @@ export function SearchInput({ activeTab }: { activeTab: string }) {
   const { friends } = useFriends();
   const { groups } = useGroups();
 
+  const searchGroup = (searchValue: string) => {
+    let groupList: Group[] | null = null;
+
+    groupList =
+      groups?.filter((group) => {
+        if (group?.title.includes(searchValue)) {
+          return true;
+        }
+        return false;
+      }) ?? null;
+
+    return groupList;
+  };
+
+  const searchFriend = (searchValue: string) => {
+    let friendList: Friend[] | null = null;
+    friendList =
+      friends?.filter((friend) => {
+        if (friend?.email.includes(searchValue)) {
+          return true;
+        }
+        return false;
+      }) ?? null;
+
+    return friendList;
+  };
+
   const handleSearchUser = (searchValue: string) => {
     const controller = new AbortController();
-    const signal = controller.signal;
 
     if (timer) {
       clearTimeout(timer);
     }
 
     timer = setTimeout(() => {
-      const friendList: Friend[] | null =
-        friends?.filter((friend) => {
-          if (friend?.email.includes(searchValue)) {
-            return true;
-          }
-          return false;
-        }) ?? null;
-
-      const groupList: Group[] | null =
-        groups?.filter((group) => {
-          if (group?.title.includes(searchValue)) {
-            return true;
-          }
-          return false;
-        }) ?? null;
+      let friendList = searchFriend(searchValue);
+      let groupList = searchGroup(searchValue);
 
       setSearch({
         apiCall: false,
+        apiCallFrom: null,
         searchValue: searchValue ?? null,
         searchedUser: friendList,
         searchedGroup: groupList,
       });
-    }, 500);
+    }, 300);
 
     return () => {
       // cancel the request before component unmounts

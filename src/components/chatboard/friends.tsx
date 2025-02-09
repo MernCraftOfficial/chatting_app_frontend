@@ -11,7 +11,11 @@ import {
 } from "@/custom-hooks/chatboard/useActiveChat";
 import { Friend, useFriends } from "@/custom-hooks/chatboard/useFriends";
 import { FriendStatus, Username } from "@/types/common";
-import { useSearch, UseStateProps } from "@/custom-hooks/chatboard/useSearch";
+import {
+  CallFrom,
+  useSearch,
+  UseStateProps,
+} from "@/custom-hooks/chatboard/useSearch";
 import { Button } from "../ui/button";
 import { profileBackground } from "@/helpers/profileBackgroundColor";
 import { getUser } from "./apiCalls";
@@ -36,6 +40,8 @@ export function FriendsList() {
             <FriendBlock friend={friend} />
           </div>
         ))}
+
+        {search.searchValue && <AdvancedSearch />}
       </ScrollArea>
     </>
   );
@@ -145,25 +151,32 @@ export function FriendAvatar({
 }
 
 function NoFriendFound({ searchValue }: { searchValue: string | null }) {
-  const { setSearch } = useSearch();
+  const { search, setSearch } = useSearch();
   const handleButtonClick = async () => {
-    const response = await getUser(searchValue);
-    setSearch((prev: UseStateProps) => ({
-      ...prev,
-      apiCall: true,
-      searchValue: null,
-      searchedUser: response,
-    }));
+    const response: Friend[] = await getUser(searchValue);
+    let apiCallFrom: Set<CallFrom> | null = null;
 
-    if (response) {
-      const { addFriend } = useFriends();
-      addFriend(response);
+    if (search?.apiCallFrom) {
+      apiCallFrom = search?.apiCallFrom;
+      apiCallFrom.add("FRIENDS");
+    } else {
+      apiCallFrom = new Set();
+      apiCallFrom.add("FRIENDS");
     }
+
+    setSearch((prev: UseStateProps | null) => ({
+      apiCall: true,
+      apiCallFrom: apiCallFrom,
+      searchValue: searchValue,
+      searchedUser: response,
+      searchedGroup: prev?.searchedGroup ?? [],
+    }));
   };
 
   return (
     <div className="flex flex-col justify-center gap-5 items-center p-3 text-center rounded-md border h-[calc(100vh-160px)]">
-      {searchValue ? (
+      {searchValue &&
+      (!search?.apiCall || !search?.apiCallFrom?.has("FRIENDS")) ? (
         <>
           <p>
             No Friend found with <b>"{searchValue}"</b> in your list
@@ -175,6 +188,15 @@ function NoFriendFound({ searchValue }: { searchValue: string | null }) {
           <p>No Friend Found!</p>
         </>
       )}
+    </div>
+  );
+}
+
+function AdvancedSearch() {
+  return (
+    <div className="flex justify-center items-center">
+      <p>Could not find your friend?</p>
+      <Button variant="outline">Expand Your Search</Button>
     </div>
   );
 }

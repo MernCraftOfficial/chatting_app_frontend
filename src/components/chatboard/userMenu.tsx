@@ -44,8 +44,8 @@ export function UserMenu() {
       <DropdownMenuTrigger asChild>
         <Button className="h-[32px] w-[32px] rounded-full">
           <UserAvatar
-            username={user?.username ?? null}
-            userEmail={user?.email ?? null}
+          // username={user?.username ?? null}
+          // userEmail={user?.email ?? null}
           />
         </Button>
       </DropdownMenuTrigger>
