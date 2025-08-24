@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,13 +11,28 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Mail, Lock } from "lucide-react";
+
+import { Mail, Lock, User } from "lucide-react";
 import Link from "next/link";
+import { userSignup } from "@/helpers/apiCalls";
 
 export default function Signup() {
   const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
+  const confirmPasswordRef = useRef(null);
+
+  const handleOnChangeConfirmPassword = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    setConfirmPassword(e.target.value);
+
+    if (password !== confirmPassword) {
+      console.log("password does not match");
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,7 +50,8 @@ export default function Signup() {
     }
 
     // Here you would typically handle authentication
-    console.log("Login attempt", { email, password });
+    console.log("Signup attempt", { username, email, password });
+    userSignup({ username, email, password });
   };
 
   return (
@@ -56,6 +72,26 @@ export default function Signup() {
             )}
 
             <div className="space-y-2">
+              <Label htmlFor="username">Username</Label>
+              <div className="relative">
+                <User
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                  size={20}
+                />
+                <Input
+                  id="username"
+                  type="text"
+                  autoComplete="username"
+                  placeholder="Enter your username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className="pl-10"
+                  autoFocus={true}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <div className="relative">
                 <Mail
@@ -65,7 +101,8 @@ export default function Signup() {
                 <Input
                   id="email"
                   type="email"
-                  placeholder="you@example.com"
+                  autoComplete="email"
+                  placeholder="Enter your email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-10"
@@ -83,9 +120,30 @@ export default function Signup() {
                 <Input
                   id="password"
                   type="password"
+                  autoComplete="new-password"
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="confirm_password">Confirm Password</Label>
+              <div className="relative">
+                <Lock
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                  size={20}
+                />
+                <Input
+                  id="confirm_password"
+                  type="password"
+                  autoComplete="new-confirm-password"
+                  placeholder="Confirm your password"
+                  value={confirmPassword}
+                  ref={confirmPasswordRef}
+                  onChange={(e) => handleOnChangeConfirmPassword(e)}
                   className="pl-10"
                 />
               </div>
@@ -97,7 +155,7 @@ export default function Signup() {
 
             <div className="text-center text-sm text-gray-600">
               <span>Already have an account?</span>
-              <Link href="/auth/login" className="hover:underline">
+              <Link href="/auth/login" className="hover:underline text-primary">
                 &nbsp;Login
               </Link>
             </div>

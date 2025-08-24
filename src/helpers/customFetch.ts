@@ -1,5 +1,6 @@
 import { exit } from "process";
 import { toast } from "sonner";
+import env from "@/lib/env";
 
 type Methods = "POST" | "GET" | "PUT" | "PATCH" | "OPTIONS" | "HEAD" | "DELETE";
 
@@ -30,7 +31,7 @@ export async function customFetch({
 
   //validate url
   let result = null;
-  const url = process.env.NEXT_PUBLIC_SERVER_ROOT + (path ?? "");
+  const url = env.server_root + (path ?? "");
 
   //fetch
   try {

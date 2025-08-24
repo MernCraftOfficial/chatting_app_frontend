@@ -4,6 +4,7 @@ import { FriendsList } from "./friends";
 import { GroupsList } from "./groups";
 import { SearchInput } from "./search";
 import { useState } from "react";
+import { User, Users } from "lucide-react";
 
 export function TabList() {
   const [activeTab, setActiveTab] = useState<string>("friends");
@@ -14,8 +15,12 @@ export function TabList() {
         onValueChange={(value) => setActiveTab(value)}
       >
         <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="friends">Friends</TabsTrigger>
-          <TabsTrigger value="groups">Groups</TabsTrigger>
+          <TabsTrigger value="friends">
+            <User size={20} />
+          </TabsTrigger>
+          <TabsTrigger value="groups">
+            <Users size={20} />
+          </TabsTrigger>
         </TabsList>
         <SearchInput activeTab={activeTab} />
         <TabsContent value="friends">

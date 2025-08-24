@@ -64,8 +64,8 @@ export function ChatArea() {
   return (
     <>
       <MenuBar />
-      <section className="w-full h-full flex">
-        <ScrollArea className="h-screen w-full">
+      <section className="chat-area w-full flex">
+        <ScrollArea className="h-full w-full">
           <div className="p-4 flex items-center justify-center flex-col">
             {activeMessages?.map((message) => (
               <div
@@ -75,7 +75,7 @@ export function ChatArea() {
                     : "message-from"
                 }`}
               >
-                <span className="message-body block text-center text-xs opacity-50">
+                <span className="message-body block text-center text-xs">
                   {message.message}
                 </span>
               </div>

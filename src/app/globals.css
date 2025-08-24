@@ -133,13 +133,37 @@ p.user-email {
   justify-content: right;
 }
 
-.message-to .message-body {
+.message-body {
+  text-align: left;
+  max-width: 60%;
+  line-height: 19px;
+  font-size: 14px;
+  word-spacing: 2px;
+  word-break: break-all;
+  font-weight: 400;
+  border-radius: 10px;
+}
+
+.dark .message-to .message-body {
   padding: 1vw;
-  background-color: black;
+  background-color: #002c22;
   color: #2dd4bf;
 }
 
 .message-from .message-body {
   padding: 1vw;
   background-color: rgba(0, 0, 0, 0.5);
+}
+
+.light .message-to .message-body {
+  padding: 1vw;
+  background-color: #d1fae5;
+}
+
+.light .message-from .message-body {
+  background-color: #f3f4f6;
+}
+
+.chat-area {
+  max-height: calc(100% - 90px);
 }

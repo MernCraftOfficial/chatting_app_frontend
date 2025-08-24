@@ -2,11 +2,9 @@ import { Input } from "../ui/input";
 import { Friend, useFriends } from "@/custom-hooks/chatboard/useFriends";
 import { Group, useGroups } from "@/custom-hooks/chatboard/useGroups";
 import { useSearch } from "@/custom-hooks/chatboard/useSearch";
-import { useEffect } from "react";
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 export function SearchInput({ activeTab }: { activeTab: string }) {
-  const serverRoot = process.env.NEXT_PUBLIC_SERVER_ROOT;
   const { setSearch } = useSearch();
   const { friends } = useFriends();
   const { groups } = useGroups();

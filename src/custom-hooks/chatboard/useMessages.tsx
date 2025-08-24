@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useContext, useState } from "react";
-
+import env from "@/lib/env";
 export interface Message {
   _id: string;
   message: string;
@@ -23,40 +23,12 @@ interface MessageContextProps {
 const MessageContext = createContext<MessageContextProps | null>(null);
 
 export function Provider({ children }: { children: ReactNode }) {
-  const [messages, setMessages] = useState<MessagesByUser | null>({
-    user_123: [
-      {
-        _id: "648c9a17b5d9d8f001a1eaf3",
-        message: "Hey, how are you?",
-        from: "user_123",
-        to: "user_456",
-      },
-      {
-        _id: "648c9a17b5d9d8f001a1eaf4",
-        message: "I'm good, thanks! What about you?",
-        from: "user_456",
-        to: "user_123",
-      },
-      {
-        _id: "648c9a17b5d9d8f001a1eaf5",
-        message: "I'm doing well. Did you finish the project?",
-        from: "user_123",
-        to: "user_456",
-      },
-      {
-        _id: "648c9a17b5d9d8f001a1eaf6",
-        message: "Yes, I submitted it yesterday!",
-        from: "user_456",
-        to: "user_123",
-      },
-      {
-        _id: "648c9a17b5d9d8f001a1eaf7",
-        message: "That's great! Let's catch up later.",
-        from: "user_123",
-        to: "user_456",
-      },
-    ],
-  });
+  let default_msg = null;
+  if (env.app_env == "dev") {
+    default_msg = env.default_msg;
+  }
+
+  const [messages, setMessages] = useState<MessagesByUser | null>(default_msg);
   const addMessage = (user_id: string) => {
     return null;
   };

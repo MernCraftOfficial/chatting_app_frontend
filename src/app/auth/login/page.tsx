@@ -11,11 +11,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Mail, Lock } from "lucide-react";
+import { Lock, User } from "lucide-react";
 import Link from "next/link";
 
 export default function Login() {
-  const [email, setEmail] = useState("");
+  const [uniqueId, setUniqueId] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
@@ -24,7 +24,7 @@ export default function Login() {
     setError("");
 
     // Basic validation
-    if (!email) {
+    if (!uniqueId) {
       setError("Email is required");
       return;
     }
@@ -35,11 +35,11 @@ export default function Login() {
     }
 
     // Here you would typically handle authentication
-    console.log("Login attempt", { email, password });
+    console.log("Login attempt", { uniqueId, password });
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
+    <div className="flex min-h-screen items-center justify-center p-4 ">
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle className="text-2xl">Login</CardTitle>
@@ -56,19 +56,20 @@ export default function Login() {
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="unique_id">User ID</Label>
               <div className="relative">
-                <Mail
+                <User
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
                   size={20}
                 />
                 <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  id="unique_id"
+                  type="text"
+                  placeholder="Enter your email or phone number"
+                  value={uniqueId}
+                  onChange={(e) => setUniqueId(e.target.value)}
                   className="pl-10"
+                  autoFocus={true}
                 />
               </div>
             </div>
@@ -96,11 +97,19 @@ export default function Login() {
             </Button>
 
             <div className="text-center text-sm text-gray-600">
-              <a href="#" className="hover:underline">
-                Forgot password?
-              </a>
-              <Link href="/auth/signup" className="hover:underline">
-                signup
+              <span>Don't have an account?</span>
+              &nbsp;
+              <Link
+                href="/auth/signup"
+                className="hover:underline text-primary"
+              >
+                Signup here
+              </Link>
+            </div>
+
+            <div className="text-center text-sm text-gray-600">
+              <Link href="#forgot_password" className="hover:underline">
+                Forgot Password?
               </Link>
             </div>
           </form>

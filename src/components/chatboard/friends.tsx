@@ -18,7 +18,7 @@ import {
 } from "@/custom-hooks/chatboard/useSearch";
 import { Button } from "../ui/button";
 import { profileBackground } from "@/helpers/profileBackgroundColor";
-import { getUser } from "./apiCalls";
+import { getUserBySearchValue } from "@/helpers/apiCalls";
 
 export function FriendsList() {
   const { search } = useSearch();
@@ -153,7 +153,7 @@ export function FriendAvatar({
 function NoFriendFound({ searchValue }: { searchValue: string | null }) {
   const { search, setSearch } = useSearch();
   const handleButtonClick = async () => {
-    const response: Friend[] = await getUser(searchValue);
+    const response: Friend[] = await getUserBySearchValue(searchValue);
     let apiCallFrom: Set<CallFrom> | null = null;
 
     if (search?.apiCallFrom) {

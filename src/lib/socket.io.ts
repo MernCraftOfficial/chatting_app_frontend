@@ -1,6 +1,5 @@
 import { io, Socket } from "socket.io-client";
-const serverRoot: string =
-  process.env.NEXT_PUBLIC_SERVER_ROOT || "http://localhost:5000";
+import env from "@/lib/env";
 
 //singleton design pattern
 let chatSocketInstance: Socket | null = null;
@@ -8,8 +7,7 @@ let chatSocketInstance: Socket | null = null;
 export const getChatSocketInstance = () => {
   if (!chatSocketInstance) {
     console.log("creating new socket instance");
-    const chatNamespace =
-      serverRoot + process.env.NEXT_PUBLIC_UCHAT_SOCKET_NAMESPACE;
+    const chatNamespace: string = env.server_root + env.socket_namespace;
     chatSocketInstance = io(chatNamespace, {
       autoConnect: false,
       reconnection: true,

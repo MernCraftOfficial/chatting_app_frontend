@@ -7,8 +7,7 @@ import {
   useState,
 } from "react";
 import { FriendStatus, Username } from "@/types/common";
-import { Friend } from "./useFriends";
-
+import env from "@/lib/env";
 export interface ActiveChat {
   _id: string;
   username?: Username;
@@ -33,21 +32,14 @@ interface ActiveChatContextProps {
 const ActiveChatContext = createContext<ActiveChatContextProps | null>(null);
 
 export function Provider({ children }: { children: ReactNode }) {
-  const [activeChat, setActiveChat] = useState<ActiveChat | null>({
-    _id: "user_123",
-    username: { firstname: "xyz", lastname: "asfd;;" },
-    email: "chat_user@example.com",
-    title: "Team Project",
-    description: "This chat is for discussing the team project.",
-    isGroup: false,
-    status: "ACTIVE", // assuming FriendStatus has values like "online", "offline", etc.
-    members: ["user1", "user2", "user3"],
-    profilePictureUrl: "https://example.com/profile-pic.jpg",
-    lastSeen: new Date("2024-10-30T14:30:00Z"),
-    language: "English",
-    createdAt: new Date("2024-01-15T10:00:00Z"),
-    updatedAt: new Date("2024-10-30T14:30:00Z"),
-  });
+  let default_active_chat = null;
+  if (env.app_env == "dev") {
+    default_active_chat = env.default_active_chat;
+  }
+
+  const [activeChat, setActiveChat] = useState<ActiveChat | null>(
+    default_active_chat
+  );
   return (
     <ActiveChatContext.Provider value={{ activeChat, setActiveChat }}>
       {children}
