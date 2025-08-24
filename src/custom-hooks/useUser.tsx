@@ -1,26 +1,23 @@
 import { createContext, useContext, FC, ReactNode, useState } from "react";
+import { Username, UserStatus, UserRoles } from "@/types/common";
+import env from "@/lib/env";
 
-type UserRoles = "ADMIN" | "USER" | "GUEST";
-type UserStatus = "ACTIVE" | "BUSY" | "INACTIVE";
-type Username = { firstname?: String; lastname?: String };
-
-interface User {
-  id: String;
+export interface User {
+  id: string;
   username?: Username | null;
-  email: String;
-  profilePictureUrl: String;
+  email: string;
+  profilePictureUrl: string;
   status: UserStatus;
-  isOnline: boolean;
   lastSeen: Date;
-  language: String;
+  language: string;
   createdAt: Date;
   updatedAt: Date;
-  role: UserRoles;
+  groupRole: UserRoles;
   isVerified: boolean;
-  jwtToken: String;
+  jwtToken: string;
 }
 
-interface userContextProps {
+interface UserContextProps {
   user: User | null;
   setUser: (user: User | null) => null | void;
   setEmail: (email: String) => null | void;
@@ -33,13 +30,18 @@ interface userContextProps {
   setProfilePictureUrl: (profilePictureUrl: String) => null | void;
 }
 
-interface userProviderProps {
+interface UserProviderProps {
   children: ReactNode;
 }
 
-const UserContext = createContext<userContextProps | null>(null);
-export const Provider: FC<userProviderProps> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
+const UserContext = createContext<UserContextProps | null>(null);
+export const Provider: FC<UserProviderProps> = ({ children }) => {
+  let default_user = null;
+  if (env.app_env == "dev") {
+    default_user = env.default_user;
+  }
+
+  const [user, setUser] = useState<User | null>(default_user);
   const setEmail = (email: String) => {
     return null;
   };
@@ -84,4 +86,10 @@ export const Provider: FC<userProviderProps> = ({ children }) => {
   );
 };
 
-export const useUser = () => useContext(UserContext);
+export const useUser = () => {
+  const context = useContext(UserContext);
+  if (!context) {
+    throw new Error("User context is null");
+  }
+  return context;
+};

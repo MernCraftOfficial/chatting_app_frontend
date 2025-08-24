@@ -1,3 +1,4 @@
+"use client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 import {
@@ -33,13 +34,19 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { useUser } from "@/custom-hooks/useUser";
+import { Username } from "@/types/common";
 
 export function UserMenu() {
+  const { user } = useUser();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button className="h-[32px] w-[32px] rounded-full">
-          <UserAvatar />
+          <UserAvatar
+          // username={user?.username ?? null}
+          // userEmail={user?.email ?? null}
+          />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56">
@@ -128,26 +135,35 @@ export function UserMenu() {
 
 export function UserAvatar({
   className,
-  userName,
+  username,
   userEmail,
 }: {
-  className?: String;
-  userName?: boolean;
-  userEmail?: boolean;
+  className?: string;
+  username?: Username | null;
+  userEmail?: string | null;
 }) {
   return (
     <div className="flex justify-center items-center">
-      <Avatar className={cn(className)}>
-        <AvatarImage
-          src="https://github.com/shadcn.png"
-          alt="user profile picture"
-        />
-        <AvatarFallback>DP</AvatarFallback>
-      </Avatar>
-      {(userName || userEmail) && (
-        <div className="userEmail userName px-2 flex justify-center flex-col items-start gap-0 text-xs opacity-70">
-          {userName && <p>Mohit</p>}
-          {userEmail && <p>mohit@gmail.com</p>}
+      <div className="relative">
+        <Avatar className={cn(className)}>
+          <AvatarImage
+            src="https://github.com/shadcn.png"
+            alt="user profile picture"
+          />
+          <AvatarFallback className="text-foreground">
+            {username?.firstname?.substring(0, 2).toUpperCase()}
+          </AvatarFallback>
+        </Avatar>
+      </div>
+
+      {(username || userEmail) && (
+        <div className="user-details px-2 flex justify-center flex-col items-start gap-0 text-xs  font-bold">
+          {username && (
+            <p className="user-name inline">
+              {username.firstname} {username.lastname}
+            </p>
+          )}
+          {userEmail && <p className="user-email inline">{userEmail}</p>}
         </div>
       )}
     </div>

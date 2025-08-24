@@ -1,25 +1,60 @@
-"use client";
-
-import { useState } from "react";
 import { Input } from "../ui/input";
+import { Friend, useFriends } from "@/custom-hooks/chatboard/useFriends";
+import { Group, useGroups } from "@/custom-hooks/chatboard/useGroups";
+import { useSearch } from "@/custom-hooks/chatboard/useSearch";
+let timer: ReturnType<typeof setTimeout> | null = null;
 
-export function SearchInput({ tab }: { tab: string }) {
-  const [search, setSearch] = useState("");
-  const [userList, setUserList] = useState<any>([]);
-  const serverRoot = process.env.NEXT_PUBLIC_SERVER_ROOT;
+export function SearchInput({ activeTab }: { activeTab: string }) {
+  const { setSearch } = useSearch();
+  const { friends } = useFriends();
+  const { groups } = useGroups();
 
-  const handleSearchUser = () => {
+  const searchGroup = (searchValue: string) => {
+    let groupList: Group[] | null = null;
+
+    groupList =
+      groups?.filter((group) => {
+        if (group?.title.includes(searchValue)) {
+          return true;
+        }
+        return false;
+      }) ?? null;
+
+    return groupList;
+  };
+
+  const searchFriend = (searchValue: string) => {
+    let friendList: Friend[] | null = null;
+    friendList =
+      friends?.filter((friend) => {
+        if (friend?.email.includes(searchValue)) {
+          return true;
+        }
+        return false;
+      }) ?? null;
+
+    return friendList;
+  };
+
+  const handleSearchUser = (searchValue: string) => {
     const controller = new AbortController();
-    const signal = controller.signal;
 
-    fetch(`${serverRoot}/${tab}?search=${search}`, {
-      signal: signal,
-    })
-      .then((response) => response.json())
-      .then((response) => {
-        setUserList(response.user);
-        // handle success
+    if (timer) {
+      clearTimeout(timer);
+    }
+
+    timer = setTimeout(() => {
+      let friendList = searchFriend(searchValue);
+      let groupList = searchGroup(searchValue);
+
+      setSearch({
+        apiCall: false,
+        apiCallFrom: null,
+        searchValue: searchValue ?? null,
+        searchedUser: friendList,
+        searchedGroup: groupList,
       });
+    }, 300);
 
     return () => {
       // cancel the request before component unmounts
@@ -31,19 +66,9 @@ export function SearchInput({ tab }: { tab: string }) {
     <div className="relative my-2">
       <Input
         type="text"
-        placeholder={`search ${tab}`}
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        onKeyUp={(e) => {
-          if (e.key === "Enter") {
-            handleSearchUser();
-          }
-        }}
+        placeholder={`search ${activeTab}`}
+        onChange={(e) => handleSearchUser(e.target.value)}
       />
     </div>
   );
-}
-
-function SearchResults() {
-  return <>Search Value</>;
 }

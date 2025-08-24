@@ -1,7 +1,6 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -29,6 +28,12 @@
     --chart-3: 197 37% 24%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
+    /* new variables */
+    --highlight: #e4e4e7;
+    --highlight-foreground: black;
+    --busy: #f87171;
+    --active: #4ade80;
+    --away: #facc15;
   }
 
   .dark {
@@ -58,7 +63,11 @@
     --chart-5: 340 75% 55%;
 
     /* new custom variables */
-    --tertiary: #d4d4d8;
+    --highlight: #27272a;
+    --highlight-foreground: white;
+    --busy: #ef4444;
+    --active: #22c55e;
+    --away: #eab308;
   }
 }
 
@@ -69,4 +78,92 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* p.user-name,
+p.user-email {
+  background: radial-gradient(
+    circle at 100%,
+    #ca7af8,
+    #b829fa 50%,
+    #ae0dff 75%,
+    #7700ff 75%
+  );
+  background-size: 200% auto;
+  color: #000;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: animatedTextGradient 1.5s linear infinite;
+}
+
+@keyframes animatedTextGradient {
+  to {
+    background-position: 200% center;
+  }
+} */
+
+.dark p.error {
+  background-color: #b91c1c;
+  color: #fecaca;
+  padding: 16px;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.light p.error {
+  background-color: #fecaca;
+  color: #b91c1c;
+  padding: 16px;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.message-layout {
+  display: flex;
+  padding: 10px 10px;
+  align-items: center;
+  width: 100%;
+}
+
+.message-from {
+  justify-content: left;
+}
+
+.message-to {
+  justify-content: right;
+}
+
+.message-body {
+  text-align: left;
+  max-width: 60%;
+  line-height: 19px;
+  font-size: 14px;
+  word-spacing: 2px;
+  word-break: break-all;
+  font-weight: 400;
+  border-radius: 10px;
+}
+
+.dark .message-to .message-body {
+  padding: 1vw;
+  background-color: #002c22;
+  color: #2dd4bf;
+}
+
+.message-from .message-body {
+  padding: 1vw;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.light .message-to .message-body {
+  padding: 1vw;
+  background-color: #d1fae5;
+}
+
+.light .message-from .message-body {
+  background-color: #f3f4f6;
+}
+
+.chat-area {
+  max-height: calc(100% - 90px);
 }
