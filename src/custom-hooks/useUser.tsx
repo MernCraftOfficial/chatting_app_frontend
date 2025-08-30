@@ -12,9 +12,8 @@ export interface User {
   language: string;
   createdAt: Date;
   updatedAt: Date;
-  groupRole: UserRoles;
   isVerified: boolean;
-  jwtToken: string;
+  token: string;
 }
 
 interface UserContextProps {
@@ -36,12 +35,12 @@ interface UserProviderProps {
 
 const UserContext = createContext<UserContextProps | null>(null);
 export const Provider: FC<UserProviderProps> = ({ children }) => {
-  let default_user = null;
-  if (env.app_env == "dev") {
-    default_user = env.default_user;
+  let DEFAULT_USER = null;
+  if (env.APP_ENV == "dev") {
+    DEFAULT_USER = env.DEFAULT_USER;
   }
 
-  const [user, setUser] = useState<User | null>(default_user);
+  const [user, setUser] = useState<User | null>(DEFAULT_USER);
   const setEmail = (email: String) => {
     return null;
   };

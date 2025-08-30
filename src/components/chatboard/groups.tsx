@@ -16,7 +16,7 @@ import {
 import { Group } from "@/custom-hooks/chatboard/useGroups";
 import { Button } from "../ui/button";
 import { profileBackground } from "@/helpers/profileBackgroundColor";
-import { getGroupBySearchValue } from "@/helpers/apiCalls";
+import { getGroupBySearchValue } from "@/helpers/userApiCalls";
 
 export function GroupsList() {
   const { search } = useSearch();

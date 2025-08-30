@@ -1,19 +1,11 @@
-import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-// import "@/styles/sass.scss";
 import { ThemeProvider } from "@/components/themeProvider";
 import { QueryProvider, UserProvider } from "@/components/providers";
 import { Toaster } from "@/components/ui/sonner";
+import { NavBar } from "@/components/navbar";
 
 const inter = Inter({ subsets: ["latin"] });
-
-export const metadata: Metadata = {
-  title: "UCHAT",
-  description:
-    "Chatting made easy with UCHAT. Connect with your friends, family or anyone you know across the world.",
-};
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -29,7 +21,10 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
-            <QueryProvider>{children}</QueryProvider>
+            <QueryProvider>
+              <NavBar />
+              {children}
+            </QueryProvider>
           </ThemeProvider>
         </UserProvider>
         <Toaster position="bottom-center" />

@@ -18,7 +18,7 @@ import {
 } from "@/custom-hooks/chatboard/useSearch";
 import { Button } from "../ui/button";
 import { profileBackground } from "@/helpers/profileBackgroundColor";
-import { getUserBySearchValue } from "@/helpers/apiCalls";
+import { getUserBySearchValue } from "@/helpers/userApiCalls";
 
 export function FriendsList() {
   const { search } = useSearch();

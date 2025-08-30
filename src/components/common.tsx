@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import { Eye, EyeOff } from "lucide-react";
 
 function OuterLayout({ children }: { children: ReactNode }) {
   return (
@@ -21,5 +22,31 @@ export function Loader() {
     <OuterLayout>
       <p className="loader">Loading...</p>
     </OuterLayout>
+  );
+}
+
+export function EyeButton({
+  visible,
+  setVisible,
+}: {
+  visible: boolean;
+  setVisible: Function;
+}) {
+  if (visible) {
+    return (
+      <EyeOff
+        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
+        size={20}
+        onClick={() => setVisible(false)}
+      />
+    );
+  }
+
+  return (
+    <Eye
+      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
+      size={20}
+      onClick={() => setVisible(true)}
+    />
   );
 }

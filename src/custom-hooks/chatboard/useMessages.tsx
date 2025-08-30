@@ -23,12 +23,12 @@ interface MessageContextProps {
 const MessageContext = createContext<MessageContextProps | null>(null);
 
 export function Provider({ children }: { children: ReactNode }) {
-  let default_msg = null;
-  if (env.app_env == "dev") {
-    default_msg = env.default_msg;
+  let DEFAULT_MSG = null;
+  if (env.APP_ENV == "dev") {
+    DEFAULT_MSG = env.DEFAULT_MSG;
   }
 
-  const [messages, setMessages] = useState<MessagesByUser | null>(default_msg);
+  const [messages, setMessages] = useState<MessagesByUser | null>(DEFAULT_MSG);
   const addMessage = (user_id: string) => {
     return null;
   };

@@ -47,7 +47,7 @@ import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { ScrollArea } from "../ui/scroll-area";
 import { useActiveChat } from "@/custom-hooks/chatboard/useActiveChat";
-import { UChatIcon } from "./uchatIcon";
+import { UChatIcon } from "../uchatIcon";
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import { useMessages } from "@/custom-hooks/chatboard/useMessages";
 

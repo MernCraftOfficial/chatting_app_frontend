@@ -1,0 +1,106 @@
+import { customFetch, fetchProps } from "@/helpers/customFetch";
+import env from "@/lib/env";
+import { Response } from "@/types/common";
+
+export async function getUserBySearchValue(body: any) {
+  const params: { path: string; options: fetchProps } = {
+    path: env.USER_ROUTE,
+    options: {
+      method: "GET",
+      body: body,
+    },
+  };
+
+  const response: Response = await customFetch(params);
+  return response;
+}
+
+export async function getGroupBySearchValue(body: any) {
+  const params: { path: string; options: fetchProps } = {
+    path: env.GROUP_ROUTE,
+    options: {
+      method: "GET",
+      body: body,
+    },
+  };
+
+  const response: Response = await customFetch(params);
+  return response;
+}
+
+export async function userSignup(body: any) {
+  const params: { path: string; options: fetchProps } = {
+    path: `${env.USER_ROUTE}/signup`,
+    options: {
+      method: "POST",
+      body: body,
+    },
+  };
+
+  const response: Response = await customFetch(params);
+  return response;
+}
+
+export async function userSignin(body: any) {
+  const params: { path: string; options: fetchProps } = {
+    path: `${env.USER_ROUTE}/signin`,
+    options: {
+      method: "POST",
+      body: body,
+    },
+  };
+
+  const response: Response = await customFetch(params);
+  return response;
+}
+
+export async function userForgotPassword(body: any) {
+  const params: { path: string; options: fetchProps } = {
+    path: `${env.USER_ROUTE}/forgot-password`,
+    options: {
+      method: "POST",
+      body: body,
+    },
+  };
+
+  const response: Response = await customFetch(params);
+  return response;
+}
+
+export async function userOtpVerification(body: any) {
+  const params: { path: string; options: fetchProps } = {
+    path: `${env.USER_ROUTE}/verify-otp`,
+    options: {
+      method: "POST",
+      body: body,
+    },
+  };
+
+  const response: Response = await customFetch(params);
+  return response;
+}
+
+export async function userResetPassword(body: any) {
+  const params: { path: string; options: fetchProps } = {
+    path: `${env.USER_ROUTE}/reset-password`,
+    options: {
+      method: "PATCH",
+      body: body,
+    },
+  };
+
+  const response: Response = await customFetch(params);
+  return response;
+}
+
+export async function userSignout() {
+  const params: { path: string; options: fetchProps } = {
+    path: `${env.USER_ROUTE}/signout`,
+    options: {
+      method: "GET",
+    },
+  };
+
+  const response: Response = await customFetch(params);
+  return response;
+}

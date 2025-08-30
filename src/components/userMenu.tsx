@@ -36,9 +36,19 @@ import {
 import { cn } from "@/lib/utils";
 import { useUser } from "@/custom-hooks/useUser";
 import { Username } from "@/types/common";
+import { userSignout } from "@/helpers/userApiCalls";
+import { useRouter } from "next/navigation";
 
 export function UserMenu() {
   const { user } = useUser();
+  const router = useRouter();
+  const handleLogout = async () => {
+    const res = await userSignout();
+    if (res.success) {
+      router.push("/auth/signin");
+    }
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -123,7 +133,7 @@ export function UserMenu() {
           <span>API</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>
+        <DropdownMenuItem onClick={handleLogout}>
           <LogOut className="mr-2 h-4 w-4" />
           <span>Log out</span>
           <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>

@@ -7,7 +7,7 @@ let chatSocketInstance: Socket | null = null;
 export const getChatSocketInstance = () => {
   if (!chatSocketInstance) {
     console.log("creating new socket instance");
-    const chatNamespace: string = env.server_root + env.socket_namespace;
+    const chatNamespace: string = env.SERVER_ROOT + env.SOCKET_NAMESPACE;
     chatSocketInstance = io(chatNamespace, {
       autoConnect: false,
       reconnection: true,

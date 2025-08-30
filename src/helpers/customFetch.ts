@@ -1,4 +1,3 @@
-import { exit } from "process";
 import { toast } from "sonner";
 import env from "@/lib/env";
 
@@ -8,6 +7,7 @@ export interface fetchProps {
   method: Methods;
   headers?: any;
   body?: any;
+  credentials?: string;
 }
 
 export async function customFetch({
@@ -30,19 +30,29 @@ export async function customFetch({
   }
 
   //validate url
-  let result = null;
-  const url = env.server_root + (path ?? "");
+  let json_response = null;
+  const url = env.SERVER_ROOT + (path ?? "");
 
   //fetch
   try {
-    result = await fetch(url, options);
-    result = await result.json();
+    const response = await fetch(url, { ...options, credentials: "include" });
+    json_response = await response.json();
+    if (response.status !== 200) {
+      let errorMessage = "Something went wrong";
+      if (typeof json_response?.data == "string") {
+        errorMessage = json_response?.data;
+      }
+      toast("API Error", {
+        description: errorMessage,
+      });
+    }
   } catch (error: any) {
+    console.log(error);
+
     toast("API Error", {
       description: error.message,
     });
-    exit;
+  } finally {
+    return json_response;
   }
-
-  return result;
 }

@@ -32,13 +32,13 @@ interface ActiveChatContextProps {
 const ActiveChatContext = createContext<ActiveChatContextProps | null>(null);
 
 export function Provider({ children }: { children: ReactNode }) {
-  let default_active_chat = null;
-  if (env.app_env == "dev") {
-    default_active_chat = env.default_active_chat;
+  let DEFAULT_ACTIVE_CHAT = null;
+  if (env.APP_ENV == "dev") {
+    DEFAULT_ACTIVE_CHAT = env.DEFAULT_ACTIVE_CHAT;
   }
 
   const [activeChat, setActiveChat] = useState<ActiveChat | null>(
-    default_active_chat
+    DEFAULT_ACTIVE_CHAT
   );
   return (
     <ActiveChatContext.Provider value={{ activeChat, setActiveChat }}>

@@ -1,4 +1,3 @@
-import { NavBar } from "@/components/navbar";
 import {
   ActiveChatProvider,
   FriendsProvider,
@@ -7,22 +6,28 @@ import {
   SearchProvider,
 } from "@/components/providers";
 import { ReactNode } from "react";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "UCHAT",
+  description:
+    "Chatting made easy with UCHAT. Connect with your friends, family or anyone you know across the world.",
+};
 
 export default function UChatLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   return (
-    <FriendsProvider>
-      <GroupsProvider>
-        <SearchProvider>
-          <ActiveChatProvider>
-            <MessageProvider>
-              <NavBar />
-              {children}
-            </MessageProvider>
-          </ActiveChatProvider>
-        </SearchProvider>
-      </GroupsProvider>
-    </FriendsProvider>
+    <main className="grid grid-cols-1 md:grid-cols-12 p-2 gap-2 h-[calc(100vh-64px)] fixed top-[48px] w-full">
+      <FriendsProvider>
+        <GroupsProvider>
+          <SearchProvider>
+            <ActiveChatProvider>
+              <MessageProvider>{children}</MessageProvider>
+            </ActiveChatProvider>
+          </SearchProvider>
+        </GroupsProvider>
+      </FriendsProvider>
+    </main>
   );
 }

@@ -14,7 +14,8 @@ import {
 
 import { Mail, Lock, User } from "lucide-react";
 import Link from "next/link";
-import { userSignup } from "@/helpers/apiCalls";
+import { userSignup } from "@/helpers/userApiCalls";
+import { EyeButton } from "@/components/common";
 
 export default function Signup() {
   const [email, setEmail] = useState("");
@@ -22,6 +23,8 @@ export default function Signup() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
+  const [visible, setVisible] = useState(false);
+
   const confirmPasswordRef = useRef(null);
 
   const handleOnChangeConfirmPassword = (
@@ -119,13 +122,14 @@ export default function Signup() {
                 />
                 <Input
                   id="password"
-                  type="password"
+                  type={visible ? "text" : "password"}
                   autoComplete="new-password"
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="pl-10"
                 />
+                <EyeButton visible={visible} setVisible={setVisible} />
               </div>
             </div>
 
@@ -138,7 +142,7 @@ export default function Signup() {
                 />
                 <Input
                   id="confirm_password"
-                  type="password"
+                  type={visible ? "text" : "password"}
                   autoComplete="new-confirm-password"
                   placeholder="Confirm your password"
                   value={confirmPassword}
@@ -146,6 +150,7 @@ export default function Signup() {
                   onChange={(e) => handleOnChangeConfirmPassword(e)}
                   className="pl-10"
                 />
+                <EyeButton visible={visible} setVisible={setVisible} />
               </div>
             </div>
 
@@ -155,7 +160,10 @@ export default function Signup() {
 
             <div className="text-center text-sm text-gray-600">
               <span>Already have an account?</span>
-              <Link href="/auth/login" className="hover:underline text-primary">
+              <Link
+                href="/auth/signin"
+                className="hover:underline text-primary"
+              >
                 &nbsp;Login
               </Link>
             </div>
