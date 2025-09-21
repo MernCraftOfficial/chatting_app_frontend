@@ -25,4 +25,5 @@ export const profileBackground: any = {
   x: "#F472B6", // pink-400
   y: "#D97706", // amber-600
   z: "#A78BFA", // purple-400
+  default: "#f0f0f0",
 };

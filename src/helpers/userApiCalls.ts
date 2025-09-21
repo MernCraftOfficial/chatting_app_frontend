@@ -97,6 +97,18 @@ export async function userSignout() {
   const params: { path: string; options: fetchProps } = {
     path: `${env.USER_ROUTE}/signout`,
     options: {
+      method: "POST",
+    },
+  };
+
+  const response: Response = await customFetch(params);
+  return response;
+}
+
+export async function userGetMe() {
+  const params: { path: string; options: fetchProps } = {
+    path: `${env.USER_ROUTE}/me`,
+    options: {
       method: "GET",
     },
   };

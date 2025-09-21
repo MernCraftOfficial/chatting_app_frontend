@@ -11,15 +11,17 @@ import {
 } from "@/components/ui/card";
 import { Lock } from "lucide-react";
 import { ChangeEvent, useState } from "react";
-import { EyeButton } from "@/components/common";
+import { EyeButton, Loader } from "@/components/common";
 import { userResetPassword } from "@/helpers/userApiCalls";
 import { useRouter } from "next/navigation";
+import { useQuery } from "@/custom-hooks/useQuery";
 
 export default function ResetPassword() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordMismatch, setPasswordMismatch] = useState(false);
   const [visible, setVisible] = useState(false);
+  const { loading, call } = useQuery();
   const router = useRouter();
 
   const handlePasswordMismatch = (e: ChangeEvent<HTMLInputElement>) => {
@@ -34,15 +36,15 @@ export default function ResetPassword() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await userResetPassword({ password });
+    const res = await call(() => userResetPassword({ password }));
     if (res.success) {
       router.replace("signin");
     }
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4 ">
-      <Card className="w-full max-w-md">
+    <div className="flex h-[inherit] items-center justify-center p-4 ">
+      <Card className="w-full md:min-w-[425px]">
         <CardHeader>
           <CardTitle className="text-2xl">Reset password</CardTitle>
           <CardDescription>Enter your new password here</CardDescription>
@@ -110,7 +112,7 @@ export default function ResetPassword() {
               name="resetPassword"
               className="w-full"
             >
-              Reset Password
+              {loading ? <Loader /> : "Reset Password"}
             </Button>
           </form>
         </CardContent>

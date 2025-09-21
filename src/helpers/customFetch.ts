@@ -32,27 +32,28 @@ export async function customFetch({
   //validate url
   let json_response = null;
   const url = env.SERVER_ROOT + (path ?? "");
-
+  let errorMessage = null;
   //fetch
   try {
     const response = await fetch(url, { ...options, credentials: "include" });
     json_response = await response.json();
     if (response.status !== 200) {
-      let errorMessage = "Something went wrong";
+      errorMessage = "Something went wrong";
       if (typeof json_response?.data == "string") {
         errorMessage = json_response?.data;
       }
-      toast("API Error", {
-        description: errorMessage,
-      });
+      throw new Error(errorMessage);
     }
   } catch (error: any) {
-    console.log(error);
-
     toast("API Error", {
       description: error.message,
     });
   } finally {
+    console.log(json_response);
+    if (errorMessage) {
+      return { ...json_response, errorMessage };
+    }
+
     return json_response;
   }
 }

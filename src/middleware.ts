@@ -4,43 +4,59 @@ import { env } from "process";
 import { jwtVerify } from "jose";
 // Middleware function
 export async function middleware(request: NextRequest) {
-  const token = request.cookies.get("token"); // Replace with your token logic
   const { pathname } = request.nextUrl;
-  const authRoutes = [
-    "/auth/signin",
-    "/auth/signup",
-    "/auth/verify-otp",
-    "/auth/reset-password",
-    "/auth/forgot-password",
-  ];
+  const jwtSecret = new TextEncoder().encode(env.JWT_AUTH_SECRET ?? "");
+  const cookieKeys = JSON.parse(env.COOKIE_KEYS ?? "");
+  const auth_token = request.cookies.get(cookieKeys?.jwt_token ?? "auth_token");
+  const crypto_token = request.cookies.get(
+    cookieKeys?.crypto_token ?? "crypto_token"
+  );
+  const otp_verified = request.cookies.get(
+    cookieKeys?.otp_verified ?? "otp_verified"
+  );
 
-  console.log(pathname, authRoutes, token, env.JWT_AUTH_SECRET);
-
-  if (token) {
+  if (auth_token) {
     try {
-      const { payload } = await jwtVerify(
-        token?.value,
-        new TextEncoder().encode(process.env.JWT_AUTH_SECRET)
-      );
+      const { payload } = await jwtVerify(auth_token?.value, jwtSecret);
 
       if (!payload) {
         const res = NextResponse.redirect(new URL("/auth/signin", request.url));
-        res.cookies.delete("token");
+        request.cookies.getAll().forEach((cookie) => {
+          res.cookies.delete(cookie.name);
+        });
         return;
       }
 
-      if (authRoutes.includes(pathname)) {
+      if (pathname.includes("auth")) {
         return NextResponse.redirect(new URL("/uchat", request.url));
       }
     } catch (error: any) {
       const res = NextResponse.redirect(new URL("/auth/signin", request.url));
-      res.cookies.delete("token");
+      res.cookies.delete("auth_token");
       return res;
     }
   }
 
+  if (
+    (!crypto_token?.value &&
+      (pathname.includes("verify-otp") ||
+        pathname.includes("reset-password"))) ||
+    (crypto_token?.value &&
+      pathname.includes("reset-password") &&
+      otp_verified?.value != "true") ||
+    (crypto_token?.value &&
+      pathname.includes("verify-otp") &&
+      otp_verified?.value == "true")
+  ) {
+    return NextResponse.redirect(new URL("/auth/signin", request.url));
+  }
+
   // Check if the user is trying to access a protected route
-  if (!token?.value && env.APP_ENV != "dev" && !authRoutes.includes(pathname)) {
+  if (
+    !auth_token?.value &&
+    env.APP_ENV != "dev" &&
+    !pathname.includes("auth")
+  ) {
     // If not authenticated, redirect to login page
     return NextResponse.redirect(new URL("/auth/signin", request.url));
   }

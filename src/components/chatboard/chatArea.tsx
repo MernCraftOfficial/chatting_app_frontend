@@ -112,6 +112,7 @@ function MenuBar() {
           />
         ) : (
           <FriendAvatar
+            className="w-[32px] h-[32px] cursor-pointer"
             username={activeChat?.username}
             email={activeChat?.email}
             profilePictureUrl={activeChat?.profilePictureUrl}
@@ -247,7 +248,7 @@ function NoActiveChat() {
       <p>
         <UChatIcon />
       </p>
-      <p>NO ACTIVE CHAT</p>
+      <p>No active chat</p>
     </section>
   );
 }

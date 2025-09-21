@@ -4,29 +4,17 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Badge } from "../ui/badge";
 import { cn } from "@/lib/utils";
-import { UserPlus } from "lucide-react";
 import {
   ActiveChat,
   useActiveChat,
 } from "@/custom-hooks/chatboard/useActiveChat";
 import { Friend, useFriends } from "@/custom-hooks/chatboard/useFriends";
 import { FriendStatus, Username } from "@/types/common";
-import {
-  CallFrom,
-  useSearch,
-  UseStateProps,
-} from "@/custom-hooks/chatboard/useSearch";
-import { Button } from "../ui/button";
+import { useSearch } from "@/custom-hooks/chatboard/useSearch";
 import { profileBackground } from "@/helpers/profileBackgroundColor";
-import { getUserBySearchValue } from "@/helpers/userApiCalls";
 
 export function FriendsList() {
   const { search } = useSearch();
-  const { addFriend } = useFriends();
-  const handleClick = (friend: Friend) => {
-    if (search?.apiCall) addFriend(friend);
-  };
-
   const friendList = search?.searchedUser;
   if (!friendList || friendList?.length === 0) {
     return <NoFriendFound searchValue={search?.searchValue ?? null} />;
@@ -36,12 +24,10 @@ export function FriendsList() {
     <>
       <ScrollArea className="rounded-md border h-[calc(100vh-160px)]">
         {friendList?.map((friend: Friend) => (
-          <div key={friend._id} onClick={() => handleClick(friend)}>
+          <div key={friend._id}>
             <FriendBlock friend={friend} />
           </div>
         ))}
-
-        {search.searchValue && <AdvancedSearch />}
       </ScrollArea>
     </>
   );
@@ -109,8 +95,9 @@ export function FriendAvatar({
   };
 
   const avatarBackground: string =
-    profileBackground[username?.firstname?.charAt(0)?.toLowerCase() ?? "a"] ??
-    "yellow";
+    profileBackground[
+      username?.firstname?.charAt(0)?.toLowerCase() ?? "default"
+    ];
 
   return (
     <div className="flex justify-center items-center">
@@ -151,52 +138,9 @@ export function FriendAvatar({
 }
 
 function NoFriendFound({ searchValue }: { searchValue: string | null }) {
-  const { search, setSearch } = useSearch();
-  const handleButtonClick = async () => {
-    const response: Friend[] = await getUserBySearchValue(searchValue);
-    let apiCallFrom: Set<CallFrom> | null = null;
-
-    if (search?.apiCallFrom) {
-      apiCallFrom = search?.apiCallFrom;
-      apiCallFrom.add("FRIENDS");
-    } else {
-      apiCallFrom = new Set();
-      apiCallFrom.add("FRIENDS");
-    }
-
-    setSearch((prev: UseStateProps | null) => ({
-      apiCall: true,
-      apiCallFrom: apiCallFrom,
-      searchValue: searchValue,
-      searchedUser: response,
-      searchedGroup: prev?.searchedGroup ?? [],
-    }));
-  };
-
   return (
     <div className="flex flex-col justify-center gap-5 items-center p-3 text-center rounded-md border h-[calc(100vh-160px)]">
-      {searchValue &&
-      (!search?.apiCall || !search?.apiCallFrom?.has("FRIENDS")) ? (
-        <>
-          <p>
-            No Friend found with <b>"{searchValue}"</b> in your list
-          </p>
-          <Button onClick={handleButtonClick}>Search Globally</Button>
-        </>
-      ) : (
-        <>
-          <p>No Friend Found!</p>
-        </>
-      )}
-    </div>
-  );
-}
-
-function AdvancedSearch() {
-  return (
-    <div className="flex justify-center items-center">
-      <p>Could not find your friend?</p>
-      <Button variant="outline">Expand Your Search</Button>
+      <p>No friend found!</p>
     </div>
   );
 }

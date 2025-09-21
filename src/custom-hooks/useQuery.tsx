@@ -18,20 +18,26 @@ const QueryContext = createContext<QueryContextProps | null>(null);
 export function Provider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState<boolean>(false);
   const [data, setData] = useState<any>(null);
-  const [error, setError] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const call = async (callback: Function) => {
-    setLoading(true);
-    callback()
-      .then((response: any) => {
-        setData(response);
-      })
-      .catch((error: any) => {
-        setError(error);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
+  const call = async (callback: () => Promise<any>) => {
+    try {
+      setLoading(true);
+
+      const response = await callback(); // wait for API call
+      setData(response);
+
+      if (!response?.success && response?.errorMessage) {
+        throw new Error(response?.errorMessage);
+      }
+
+      return response;
+    } catch (error: any) {
+      setError(error.message);
+      throw error;
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

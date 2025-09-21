@@ -7,6 +7,7 @@ import {
 } from "@/components/providers";
 import { ReactNode } from "react";
 import type { Metadata } from "next";
+import { NavBar } from "@/components/navbar";
 
 export const metadata: Metadata = {
   title: "UCHAT",
@@ -18,16 +19,19 @@ export default function UChatLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   return (
-    <main className="grid grid-cols-1 md:grid-cols-12 p-2 gap-2 h-[calc(100vh-64px)] fixed top-[48px] w-full">
-      <FriendsProvider>
-        <GroupsProvider>
-          <SearchProvider>
-            <ActiveChatProvider>
-              <MessageProvider>{children}</MessageProvider>
-            </ActiveChatProvider>
-          </SearchProvider>
-        </GroupsProvider>
-      </FriendsProvider>
-    </main>
+    <>
+      <NavBar signinButton={false} />
+      <main className="grid grid-cols-1 md:grid-cols-12 p-2 gap-2 h-[calc(100vh-64px)] fixed top-[48px] w-full">
+        <FriendsProvider>
+          <GroupsProvider>
+            <SearchProvider>
+              <ActiveChatProvider>
+                <MessageProvider>{children}</MessageProvider>
+              </ActiveChatProvider>
+            </SearchProvider>
+          </GroupsProvider>
+        </FriendsProvider>
+      </main>
+    </>
   );
 }

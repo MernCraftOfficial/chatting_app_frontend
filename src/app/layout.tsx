@@ -1,9 +1,9 @@
+"use client";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/themeProvider";
 import { QueryProvider, UserProvider } from "@/components/providers";
 import { Toaster } from "@/components/ui/sonner";
-import { NavBar } from "@/components/navbar";
 
 const inter = Inter({ subsets: ["latin"] });
 export default function RootLayout({
@@ -14,19 +14,18 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${inter.className} antialiased`}>
-        <UserProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="dark"
-            enableSystem
-            disableTransitionOnChange
-          >
-            <QueryProvider>
-              <NavBar />
+        <QueryProvider>
+          <UserProvider>
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="dark"
+              enableSystem
+              disableTransitionOnChange
+            >
               {children}
-            </QueryProvider>
-          </ThemeProvider>
-        </UserProvider>
+            </ThemeProvider>
+          </UserProvider>
+        </QueryProvider>
         <Toaster position="bottom-center" />
       </body>
     </html>

@@ -15,13 +15,17 @@ import {
 import { User } from "lucide-react";
 import { userForgotPassword, userSignin } from "@/helpers/userApiCalls";
 import { Response } from "@/types/common";
+import Link from "next/link";
+import { useQuery } from "@/custom-hooks/useQuery";
+import { Loader } from "@/components/common";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
+  const { loading, call } = useQuery();
   const router = useRouter();
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res: Response = await userForgotPassword({ email });
+    const res: Response = await call(() => userForgotPassword({ email }));
 
     if (res?.success) {
       router.push("verify-otp");
@@ -29,8 +33,8 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4 ">
-      <Card className="w-full max-w-md">
+    <div className="flex h-[inherit] items-center justify-center p-4 ">
+      <Card className="w-full md:min-w-[425px]">
         <CardHeader>
           <CardTitle className="text-2xl">Forgot Password</CardTitle>
           <CardDescription>Enter your email to continue</CardDescription>
@@ -58,8 +62,17 @@ export default function ForgotPassword() {
             </div>
 
             <Button type="submit" className="w-full">
-              Send OTP
+              {loading ? <Loader /> : "Send OTP"}
             </Button>
+
+            <div className="text-center text-sm text-gray-600">
+              <Link
+                href="/auth/signin"
+                className="hover:underline text-primary"
+              >
+                Back to sign in
+              </Link>
+            </div>
           </form>
         </CardContent>
       </Card>

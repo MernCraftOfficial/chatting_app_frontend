@@ -1,6 +1,16 @@
-import { createContext, useContext, FC, ReactNode, useState } from "react";
+import {
+  createContext,
+  useContext,
+  FC,
+  ReactNode,
+  useState,
+  useEffect,
+} from "react";
 import { Username, UserStatus, UserRoles } from "@/types/common";
 import env from "@/lib/env";
+import { userGetMe } from "@/helpers/userApiCalls";
+import { useQuery } from "./useQuery";
+import { usePathname } from "next/navigation";
 
 export interface User {
   id: string;
@@ -35,6 +45,8 @@ interface UserProviderProps {
 
 const UserContext = createContext<UserContextProps | null>(null);
 export const Provider: FC<UserProviderProps> = ({ children }) => {
+  const { call } = useQuery();
+  const pathname = usePathname();
   let DEFAULT_USER = null;
   if (env.APP_ENV == "dev") {
     DEFAULT_USER = env.DEFAULT_USER;
@@ -65,6 +77,19 @@ export const Provider: FC<UserProviderProps> = ({ children }) => {
   const setProfilePictureUrl = (profilePictureUrl: String) => {
     return null;
   };
+
+  useEffect(() => {
+    if (pathname.includes("auth")) {
+      return;
+    }
+
+    (async () => {
+      const apiResponse = await call(() => userGetMe());
+      if (apiResponse?.success) {
+        setUser(apiResponse?.data);
+      }
+    })();
+  }, []);
   return (
     <UserContext.Provider
       value={{

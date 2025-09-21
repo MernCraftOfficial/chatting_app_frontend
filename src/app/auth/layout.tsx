@@ -1,13 +1,17 @@
+import { NavBar } from "@/components/navbar";
 import { ReactNode } from "react";
-
 export default function AuthLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: ReactNode;
 }>) {
   return (
-    <main className="flex flex-col justify-center items-center h-screen w-screen">
-      {children}
-    </main>
+    <>
+      <NavBar signinButton={false} />
+
+      <main className="flex flex-col justify-center items-center min-h-[calc(100vh-56px)] w-max-screen">
+        {children}
+      </main>
+    </>
   );
 }

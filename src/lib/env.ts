@@ -9,11 +9,6 @@ const env = {
   DEFAULT_MSG: JSON.parse(process.env.NEXT_PUBLIC_DEFAULT_MSG ?? "") ?? null,
   DEFAULT_ACTIVE_CHAT:
     JSON.parse(process.env.NEXT_PUBLIC_DEFAULT_ACTIVE_CHAT ?? "") ?? null,
-  JWT_AUTH_SECRET: process.env.JWT_AUTH_SECRET ?? "",
-  REDIS_KEY_PREFIX: JSON.parse(
-    process?.env?.REDIS_KEY_PREFIX ??
-      '{"account_verfication":"account_verfication","reset_password":"reset_password"}'
-  ),
 };
 
 export default env;

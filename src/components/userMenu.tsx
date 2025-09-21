@@ -38,14 +38,15 @@ import { useUser } from "@/custom-hooks/useUser";
 import { Username } from "@/types/common";
 import { userSignout } from "@/helpers/userApiCalls";
 import { useRouter } from "next/navigation";
+import { profileBackground } from "@/helpers/profileBackgroundColor";
 
 export function UserMenu() {
   const { user } = useUser();
   const router = useRouter();
-  const handleLogout = async () => {
+  const handleSignOut = async () => {
     const res = await userSignout();
     if (res.success) {
-      router.push("/auth/signin");
+      window.location.reload();
     }
   };
 
@@ -54,8 +55,10 @@ export function UserMenu() {
       <DropdownMenuTrigger asChild>
         <Button className="h-[32px] w-[32px] rounded-full">
           <UserAvatar
-          // username={user?.username ?? null}
-          // userEmail={user?.email ?? null}
+            username={user?.username ?? null}
+            userEmail={user?.email ?? null}
+            description={false}
+            userProfile={user?.profilePictureUrl ?? null}
           />
         </Button>
       </DropdownMenuTrigger>
@@ -133,9 +136,9 @@ export function UserMenu() {
           <span>API</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={handleLogout}>
+        <DropdownMenuItem onClick={handleSignOut}>
           <LogOut className="mr-2 h-4 w-4" />
-          <span>Log out</span>
+          <span>Sign out</span>
           <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -147,26 +150,36 @@ export function UserAvatar({
   className,
   username,
   userEmail,
+  description = true,
+  userProfile,
 }: {
   className?: string;
   username?: Username | null;
   userEmail?: string | null;
+  description?: boolean | undefined;
+  userProfile?: string | null;
 }) {
   return (
     <div className="flex justify-center items-center">
       <div className="relative">
         <Avatar className={cn(className)}>
-          <AvatarImage
-            src="https://github.com/shadcn.png"
-            alt="user profile picture"
-          />
-          <AvatarFallback className="text-foreground">
+          <AvatarImage src={userProfile ?? undefined} alt="DP" />
+          <AvatarFallback
+            className="text-foreground"
+            style={{
+              backgroundColor:
+                profileBackground[
+                  username?.firstname?.substring(0, 1).toLowerCase() ??
+                    "default"
+                ],
+            }}
+          >
             {username?.firstname?.substring(0, 2).toUpperCase()}
           </AvatarFallback>
         </Avatar>
       </div>
 
-      {(username || userEmail) && (
+      {description && (username || userEmail) && (
         <div className="user-details px-2 flex justify-center flex-col items-start gap-0 text-xs  font-bold">
           {username && (
             <p className="user-name inline">

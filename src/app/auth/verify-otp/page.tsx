@@ -18,21 +18,24 @@ import {
 import { Button } from "@/components/ui/button";
 import { userOtpVerification } from "@/helpers/userApiCalls";
 import { useRouter } from "next/navigation";
+import { useQuery } from "@/custom-hooks/useQuery";
+import { Loader } from "@/components/common";
 
 export default function InputOTPWithSeparator() {
   const [otp, setOtp] = useState("");
+  const { loading, call } = useQuery();
   const router = useRouter();
   const handleOnSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const res = await userOtpVerification({ otp });
+    const res = await call(() => userOtpVerification({ otp }));
     if (res.success) {
       router.replace("reset-password");
     }
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4 ">
-      <Card className="w-full max-w-md">
+    <div className="flex h-[inherit] items-center justify-center p-4 ">
+      <Card className="w-full md:min-w-[425px]">
         <CardHeader>
           <CardTitle className="text-2xl">OTP Verification</CardTitle>
           <CardDescription>Enter the received otp</CardDescription>
@@ -67,7 +70,7 @@ export default function InputOTPWithSeparator() {
               </InputOTPGroup>
             </InputOTP>
             <Button type="submit" className="w-full">
-              Proceed
+              {loading ? <Loader /> : "Proceed"}
             </Button>
           </form>
         </CardContent>

@@ -15,7 +15,9 @@ import {
 import { Mail, Lock, User } from "lucide-react";
 import Link from "next/link";
 import { userSignup } from "@/helpers/userApiCalls";
-import { EyeButton } from "@/components/common";
+import { EyeButton, Loader } from "@/components/common";
+import { useQuery } from "@/custom-hooks/useQuery";
+import { useRouter } from "next/navigation";
 
 export default function Signup() {
   const [email, setEmail] = useState("");
@@ -24,8 +26,9 @@ export default function Signup() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [visible, setVisible] = useState(false);
-
+  const { loading, call } = useQuery();
   const confirmPasswordRef = useRef(null);
+  const router = useRouter();
 
   const handleOnChangeConfirmPassword = (
     e: React.ChangeEvent<HTMLInputElement>
@@ -37,7 +40,7 @@ export default function Signup() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
@@ -52,16 +55,20 @@ export default function Signup() {
       return;
     }
 
-    // Here you would typically handle authentication
-    console.log("Signup attempt", { username, email, password });
-    userSignup({ username, email, password });
+    const response = await call(() =>
+      userSignup({ username, email, password })
+    );
+
+    if (response.success) {
+      router.replace("verify-otp");
+    }
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
-      <Card className="w-full max-w-md">
+    <div className="flex h-[inherit] items-center justify-center p-4">
+      <Card className="w-full md:min-w-[425px]">
         <CardHeader>
-          <CardTitle className="text-2xl">Signup</CardTitle>
+          <CardTitle className="text-2xl">Sign up</CardTitle>
           <CardDescription>
             Enter your credentials to create your account
           </CardDescription>
@@ -155,7 +162,7 @@ export default function Signup() {
             </div>
 
             <Button type="submit" className="w-full">
-              Sign Up
+              {loading ? <Loader /> : "Sign up"}
             </Button>
 
             <div className="text-center text-sm text-gray-600">
@@ -164,7 +171,7 @@ export default function Signup() {
                 href="/auth/signin"
                 className="hover:underline text-primary"
               >
-                &nbsp;Login
+                &nbsp;Sign in
               </Link>
             </div>
           </form>
