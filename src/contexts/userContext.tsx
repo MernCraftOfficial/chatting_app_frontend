@@ -8,8 +8,8 @@ import {
 } from "react";
 import { Username, UserStatus, UserRoles } from "@/types/common";
 import env from "@/lib/env";
-import { userGetMe } from "@/helpers/userApiCalls";
-import { useQuery } from "./useQuery";
+import { userGetMe } from "@/api-calls/userApiCalls";
+import { useQuery } from "./queryContext";
 import { usePathname } from "next/navigation";
 
 export interface User {

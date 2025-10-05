@@ -27,7 +27,7 @@ export async function middleware(request: NextRequest) {
         return;
       }
 
-      if (pathname.includes("auth")) {
+      if (!pathname.includes("uchat")) {
         return NextResponse.redirect(new URL("/uchat", request.url));
       }
     } catch (error: any) {

@@ -1,21 +1,31 @@
 "use client";
 import * as React from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { Badge } from "../ui/badge";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "../../../components/ui/avatar";
+import { Badge } from "../../../components/ui/badge";
 import { cn } from "@/lib/utils";
 import {
   ActiveChat,
   useActiveChat,
-} from "@/custom-hooks/chatboard/useActiveChat";
-import { Friend, useFriends } from "@/custom-hooks/chatboard/useFriends";
+} from "@/app/uchat/contexts/activeChatContext";
+import { Friend, useFriends } from "@/app/uchat/contexts/friendsContext";
 import { FriendStatus, Username } from "@/types/common";
-import { useSearch } from "@/custom-hooks/chatboard/useSearch";
+import { useSearch } from "@/app/uchat/contexts/searchContext";
 import { profileBackground } from "@/helpers/profileBackgroundColor";
 
 export function FriendsList() {
   const { search } = useSearch();
-  const friendList = search?.searchedUser;
+  const { friends } = useFriends();
+  let friendList = search?.searchedUser;
+
+  if (!search?.searchValue) {
+    friendList = friends;
+  }
+
   if (!friendList || friendList?.length === 0) {
     return <NoFriendFound searchValue={search?.searchValue ?? null} />;
   }
@@ -50,7 +60,7 @@ export function FriendBlock({ friend }: { friend: Friend }) {
 
   return (
     <div
-      className={`mr-[10px] ${
+      className={`${
         activeChat?._id === friend._id
           ? "!bg-highlight !text-highlight-foreground"
           : ""
@@ -104,13 +114,13 @@ export function FriendAvatar({
       <div className="relative">
         <Avatar className={cn(className)}>
           <AvatarImage
-            height={50}
-            width={50}
+            height={40}
+            width={40}
             src={profilePictureUrl}
             alt="user profile picture"
           />
           <AvatarFallback
-            className="text-foreground"
+            className="text-foreground text-xs"
             style={{ backgroundColor: avatarBackground }}
           >
             {username?.firstname?.substring(0, 2).toUpperCase()}

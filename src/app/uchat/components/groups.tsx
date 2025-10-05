@@ -1,15 +1,19 @@
 import * as React from "react";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { Badge } from "../ui/badge";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "../../../components/ui/avatar";
+import { Badge } from "../../../components/ui/badge";
 import { cn } from "@/lib/utils";
 import {
   ActiveChat,
   useActiveChat,
-} from "@/custom-hooks/chatboard/useActiveChat";
-import { useSearch } from "@/custom-hooks/chatboard/useSearch";
-import { Group } from "@/custom-hooks/chatboard/useGroups";
+} from "@/app/uchat/contexts/activeChatContext";
+import { useSearch } from "@/app/uchat/contexts/searchContext";
+import { Group } from "@/app/uchat/contexts/groupsContext";
 import { profileBackground } from "@/helpers/profileBackgroundColor";
 
 export function GroupsList() {
@@ -85,7 +89,7 @@ export function GroupAvatar({
   profilePictureUrl?: string;
 }) {
   const avatarBackground: string =
-    profileBackground[title?.charAt(0)?.toLowerCase() ?? "a"] ?? "yellow";
+    profileBackground[title?.charAt(0)?.toLowerCase() ?? "default"];
 
   return (
     <div className="flex justify-center items-center">
@@ -97,7 +101,7 @@ export function GroupAvatar({
           alt="user profile picture"
         />
         <AvatarFallback
-          className="text-foreground"
+          className="text-foreground text-xs"
           style={{ backgroundColor: avatarBackground }}
         >
           {title?.substring(0, 2).toUpperCase()}

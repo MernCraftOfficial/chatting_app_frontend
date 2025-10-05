@@ -13,10 +13,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { User } from "lucide-react";
-import { userForgotPassword, userSignin } from "@/helpers/userApiCalls";
+import { userForgotPassword, userSignin } from "@/api-calls/userApiCalls";
 import { Response } from "@/types/common";
 import Link from "next/link";
-import { useQuery } from "@/custom-hooks/useQuery";
+import { useQuery } from "@/contexts/queryContext";
 import { Loader } from "@/components/common";
 
 export default function ForgotPassword() {

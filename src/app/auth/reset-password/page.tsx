@@ -12,9 +12,9 @@ import {
 import { Lock } from "lucide-react";
 import { ChangeEvent, useState } from "react";
 import { EyeButton, Loader } from "@/components/common";
-import { userResetPassword } from "@/helpers/userApiCalls";
+import { userResetPassword } from "@/api-calls/userApiCalls";
 import { useRouter } from "next/navigation";
-import { useQuery } from "@/custom-hooks/useQuery";
+import { useQuery } from "@/contexts/queryContext";
 
 export default function ResetPassword() {
   const [password, setPassword] = useState("");

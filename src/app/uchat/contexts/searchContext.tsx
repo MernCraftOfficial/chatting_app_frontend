@@ -1,6 +1,6 @@
 import { createContext, ReactNode, useContext, useState } from "react";
-import { Friend, useFriends } from "./useFriends";
-import { Group, useGroups } from "./useGroups";
+import { Friend, useFriends } from "./friendsContext";
+import { Group, useGroups } from "./groupsContext";
 
 export type CallFrom = "GROUPS" | "FRIENDS";
 

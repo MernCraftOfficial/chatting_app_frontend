@@ -1,6 +1,6 @@
 "use client";
-import React from "react";
-import { Button } from "../ui/button";
+import React, { useState } from "react";
+import { Button } from "../../../components/ui/button";
 import { FriendAvatar } from "./friends";
 import { GroupAvatar } from "./groups";
 import {
@@ -11,11 +11,9 @@ import {
   Eraser,
   Video,
   User,
-  Paperclip,
   SendHorizontal,
   ArrowLeft,
   SmilePlus,
-  Mic,
   EllipsisVertical,
 } from "lucide-react";
 
@@ -30,26 +28,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/components/ui/drawer";
-
-import { Textarea } from "../ui/textarea";
-import { cn } from "@/lib/utils";
-import { Label } from "../ui/label";
-import { Input } from "../ui/input";
-import { ScrollArea } from "../ui/scroll-area";
-import { useActiveChat } from "@/custom-hooks/chatboard/useActiveChat";
-import { UChatIcon } from "../uchatIcon";
-import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
-import { useMessages } from "@/custom-hooks/chatboard/useMessages";
+import { ScrollArea } from "../../../components/ui/scroll-area";
+import { useActiveChat } from "@/app/uchat/contexts/activeChatContext";
+import { UChatIcon } from "../../../components/uchatIcon";
+import { useMessages } from "@/app/uchat/contexts/messagesContext";
+import { AudioPlayer, Recording, RecordingButton } from "./audioRecording";
+import { TextAreaInput } from "./textAreaInput";
 
 export function ChatArea() {
   const { activeChat } = useActiveChat();
@@ -105,14 +89,14 @@ function MenuBar() {
         </Button>
         {activeChat?.isGroup ? (
           <GroupAvatar
-            className="w-[32px] h-[32px] cursor-pointer"
+            className="cursor-pointer"
             title={activeChat?.title}
             description={activeChat?.description}
             profilePictureUrl={activeChat?.profilePictureUrl}
           />
         ) : (
           <FriendAvatar
-            className="w-[32px] h-[32px] cursor-pointer"
+            className="cursor-pointer"
             username={activeChat?.username}
             email={activeChat?.email}
             profilePictureUrl={activeChat?.profilePictureUrl}
@@ -160,8 +144,6 @@ export function MoreOptions() {
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuGroup></DropdownMenuGroup>
-        <DropdownMenuSeparator />
         <DropdownMenuItem>
           <Github className="mr-2 h-4 w-4" />
           <span>GitHub</span>
@@ -187,58 +169,60 @@ export function MoreOptions() {
 
 function MessageInput() {
   const { activeChat } = useActiveChat();
+  const [sendMessage, setSendMessage] = useState(false);
   const [textAreaValue, setTextAreaValue] = useState<string>("");
   const [attachment, setAttachment] = useState<string>("");
-  const [recording, setRecording] = useState<string>("");
-  const handleFormSumbit = (e: FormEvent) => {
+  const [recording, setRecording] = useState<boolean>(false);
+  const handleFormSumbit = (e: React.FormEvent) => {
     e.preventDefault();
-    setTextAreaValue("");
+    reset();
     console.log("clicked");
   };
-  const handleTextAreaChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
-    setTextAreaValue(e.target.value);
+
+  const reset = () => {
+    setTextAreaValue("");
+    setAttachment("");
+    setRecording(false);
+    setSendMessage(false);
   };
 
   return (
-    <form
-      id="chatForm"
-      className="w-full flex justify-center items-center gap-1 p-2"
-      onSubmit={handleFormSumbit}
-    >
-      <div className="group relative w-full flex justify-center items-center">
-        <EmojiDrawer />
-        <Textarea
-          placeholder="Type Your Message Here..."
-          className={cn(
-            "rounded-full min-h-10 max-h-20 resize-y pl-10 overflow-hidden"
-          )}
-          value={textAreaValue}
-          onChange={handleTextAreaChange}
-          rows={1}
-          data-gramm="true"
-          data-gramm_editor="true"
-          data-enable-grammarly="true"
-        />
-        <Label
-          htmlFor="file"
-          className="flex justify-center items-center cursor-pointer absolute right-2"
-        >
-          <Paperclip className="opacity-70 hover:opacity-100" />
-          <Input type="file" id="file" className="hidden" />
-        </Label>
-      </div>
-      {textAreaValue ? (
-        <Button
-          type="submit"
-          variant="secondary"
-          className="h-10 w-10 rounded-full p-3"
-        >
-          <SendHorizontal />
-        </Button>
-      ) : (
-        <RecordingButton />
-      )}
-    </form>
+    <section className="w-full flex flex-col justify-center items-center">
+      {recording && <AudioPlayer />}
+
+      <form
+        id="chatForm"
+        className="w-full flex justify-center items-center gap-1 p-2"
+        onSubmit={handleFormSumbit}
+      >
+        {recording && <Recording recording={recording} reset={reset} />}
+        {!recording && (
+          <TextAreaInput
+            textAreaValue={textAreaValue}
+            setTextAreaValue={setTextAreaValue}
+            attachment={attachment}
+            setAttachment={setAttachment}
+            setSendMessage={setSendMessage}
+          />
+        )}
+
+        {sendMessage ? (
+          <Button
+            type="submit"
+            variant="secondary"
+            className="h-10 w-10 rounded-full p-3"
+            onClick={() => reset()}
+          >
+            <SendHorizontal />
+          </Button>
+        ) : (
+          <RecordingButton
+            setRecording={setRecording}
+            setSendMessage={setSendMessage}
+          />
+        )}
+      </form>
+    </section>
   );
 }
 
@@ -250,47 +234,5 @@ function NoActiveChat() {
       </p>
       <p>No active chat</p>
     </section>
-  );
-}
-
-export function EmojiDrawer() {
-  return (
-    <Drawer>
-      <DrawerTrigger asChild>
-        <Button
-          variant="secondary"
-          className="rounded-full p-0 absolute left-2 cursor-pointer opacity-70 hover:opacity-100"
-        >
-          <SmilePlus className="absolute left-0" />
-        </Button>
-      </DrawerTrigger>
-      <DrawerContent>
-        <div className="mx-auto w-full max-w-sm">
-          <DrawerHeader>
-            <DrawerTitle>Move Goal</DrawerTitle>
-            <DrawerDescription>Set your daily activity goal.</DrawerDescription>
-          </DrawerHeader>
-
-          <DrawerFooter>
-            <Button>Submit</Button>
-            <DrawerClose asChild>
-              <Button variant="outline">Cancel</Button>
-            </DrawerClose>
-          </DrawerFooter>
-        </div>
-      </DrawerContent>
-    </Drawer>
-  );
-}
-
-function RecordingButton() {
-  return (
-    <Button
-      type="button"
-      variant="secondary"
-      className="h-10 w-10 rounded-full p-3"
-    >
-      <Mic />
-    </Button>
   );
 }

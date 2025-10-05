@@ -10,12 +10,16 @@ export interface fetchProps {
   credentials?: string;
 }
 
+type Type = 0 | 1;
+
 export async function customFetch({
   path,
   options,
+  type = 0,
 }: {
   path: string;
   options: fetchProps;
+  type?: Type;
 }) {
   //validate headers
   if (!options.headers) {
@@ -31,7 +35,7 @@ export async function customFetch({
 
   //validate url
   let json_response = null;
-  const url = env.SERVER_ROOT + (path ?? "");
+  const url = domain[type] + (path ?? "");
   let errorMessage = null;
   //fetch
   try {
@@ -57,3 +61,8 @@ export async function customFetch({
     return json_response;
   }
 }
+
+const domain = {
+  0: env.AUTH_MICROSERVICE_ROOT,
+  1: env.CHAT_MICROSERVICE_ROOT,
+};

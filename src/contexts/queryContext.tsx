@@ -1,11 +1,5 @@
 import { createContext, ReactNode, useContext, useState } from "react";
 
-interface Query {
-  data: any;
-  error: any;
-  pending: boolean;
-}
-
 interface QueryContextProps {
   loading: boolean;
   data: any;
@@ -26,10 +20,6 @@ export function Provider({ children }: { children: ReactNode }) {
 
       const response = await callback(); // wait for API call
       setData(response);
-
-      if (!response?.success && response?.errorMessage) {
-        throw new Error(response?.errorMessage);
-      }
 
       return response;
     } catch (error: any) {

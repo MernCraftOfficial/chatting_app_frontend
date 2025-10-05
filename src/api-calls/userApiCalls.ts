@@ -2,12 +2,11 @@ import { customFetch, fetchProps } from "@/helpers/customFetch";
 import env from "@/lib/env";
 import { Response } from "@/types/common";
 
-export async function getUserBySearchValue(body: any) {
+export async function getUserBySearchValue(query: string) {
   const params: { path: string; options: fetchProps } = {
-    path: env.USER_ROUTE,
+    path: `${env.USER_ROUTE}?${query}`,
     options: {
       method: "GET",
-      body: body,
     },
   };
 

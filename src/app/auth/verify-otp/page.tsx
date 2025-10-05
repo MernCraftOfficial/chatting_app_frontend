@@ -16,9 +16,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { userOtpVerification } from "@/helpers/userApiCalls";
+import { userOtpVerification } from "@/api-calls/userApiCalls";
 import { useRouter } from "next/navigation";
-import { useQuery } from "@/custom-hooks/useQuery";
+import { useQuery } from "@/contexts/queryContext";
 import { Loader } from "@/components/common";
 
 export default function InputOTPWithSeparator() {

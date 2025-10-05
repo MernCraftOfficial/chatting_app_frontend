@@ -11,7 +11,7 @@ export const profileBackground: any = {
   j: "#F59E0B", // yellow-500
   k: "#F97316", // orange-500
   l: "#34D399", // green-400
-  m: "#6EE7B7", // teal-400
+  m: "#000000", // teal-400
   n: "#4B5563", // gray-600
   o: "#FBBF24", // yellow-400
   p: "#D97706", // amber-600

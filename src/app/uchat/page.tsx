@@ -1,12 +1,13 @@
 "use client";
-import { ChatArea } from "@/components/chatboard/chatArea";
-import { TabList } from "@/components/chatboard/tabList";
+import { ChatArea } from "@/app/uchat/components/chatArea";
+import { TabList } from "@/app/uchat/components/tabList";
+import { useActiveChat } from "@/app/uchat/contexts/activeChatContext";
 import { getChatSocketInstance } from "@/lib/socket.io";
 import { useEffect } from "react";
 
 export default function UChat() {
   const chatSocket = getChatSocketInstance();
-
+  const { activeChat } = useActiveChat();
   useEffect(() => {
     console.log(chatSocket);
     chatSocket.connect();
@@ -26,10 +27,18 @@ export default function UChat() {
 
   return (
     <>
-      <section className="md:col-span-4 lg:col-span-3 flex flex-col gap-2">
+      <section
+        className={`${
+          activeChat ? "hidden" : "flex"
+        } md:flex md:col-span-4 lg:col-span-3 flex flex-col gap-2`}
+      >
         <TabList />
       </section>
-      <section className="hidden relative md:col-span-8 lg:col-span-9 md:flex flex-col border-collapse h-[inherit] border rounded-md">
+      <section
+        className={`${
+          activeChat ? "flex" : "hidden"
+        }  relative md:col-span-8 lg:col-span-9 md:flex flex-col border-collapse h-[inherit] border rounded-md`}
+      >
         <ChatArea />
       </section>
     </>

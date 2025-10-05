@@ -14,9 +14,9 @@ import {
 
 import { Mail, Lock, User } from "lucide-react";
 import Link from "next/link";
-import { userSignup } from "@/helpers/userApiCalls";
+import { userSignup } from "@/api-calls/userApiCalls";
 import { EyeButton, Loader } from "@/components/common";
-import { useQuery } from "@/custom-hooks/useQuery";
+import { useQuery } from "@/contexts/queryContext";
 import { useRouter } from "next/navigation";
 
 export default function Signup() {

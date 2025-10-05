@@ -1,11 +1,11 @@
 "use client";
-import { useUser } from "@/custom-hooks/useUser";
+import { useUser } from "@/contexts/userContext";
 import { ThemeToggleButton } from "./themeProvider";
 import { UChatIcon } from "./uchatIcon";
 import { UserMenu } from "./userMenu";
 import Link from "next/link";
 import { Button } from "./ui/button";
-import { useQuery } from "@/custom-hooks/useQuery";
+import { useQuery } from "@/contexts/queryContext";
 import { Skeleton } from "./ui/skeleton";
 
 export function NavBar({ signinButton = true }: { signinButton?: boolean }) {

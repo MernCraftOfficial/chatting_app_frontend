@@ -34,9 +34,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { useUser } from "@/custom-hooks/useUser";
+import { useUser } from "@/contexts/userContext";
 import { Username } from "@/types/common";
-import { userSignout } from "@/helpers/userApiCalls";
+import { userSignout } from "@/api-calls/userApiCalls";
 import { useRouter } from "next/navigation";
 import { profileBackground } from "@/helpers/profileBackgroundColor";
 
@@ -71,6 +71,28 @@ export function UserMenu() {
             <span>Profile</span>
             <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
           </DropdownMenuItem>
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+              <UserPlus className="mr-2 h-4 w-4" />
+              <span>Status</span>
+            </DropdownMenuSubTrigger>
+            <DropdownMenuPortal>
+              <DropdownMenuSubContent>
+                <DropdownMenuItem>
+                  <Mail className="mr-2 h-4 w-4" />
+                  <span>Active</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <MessageSquare className="mr-2 h-4 w-4" />
+                  <span>Inactive</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  <span>Busy</span>
+                </DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuPortal>
+          </DropdownMenuSub>
           <DropdownMenuItem>
             <CreditCard className="mr-2 h-4 w-4" />
             <span>Billing</span>
@@ -159,19 +181,20 @@ export function UserAvatar({
   description?: boolean | undefined;
   userProfile?: string | null;
 }) {
+  const avatarBackground: string =
+    profileBackground[
+      username?.firstname?.charAt(0)?.toLowerCase() ?? "default"
+    ];
+
   return (
     <div className="flex justify-center items-center">
       <div className="relative">
         <Avatar className={cn(className)}>
           <AvatarImage src={userProfile ?? undefined} alt="DP" />
           <AvatarFallback
-            className="text-foreground"
+            className="text-foreground text-xs"
             style={{
-              backgroundColor:
-                profileBackground[
-                  username?.firstname?.substring(0, 1).toLowerCase() ??
-                    "default"
-                ],
+              backgroundColor: avatarBackground,
             }}
           >
             {username?.firstname?.substring(0, 2).toUpperCase()}

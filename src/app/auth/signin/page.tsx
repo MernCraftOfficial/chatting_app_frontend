@@ -13,11 +13,11 @@ import {
 } from "@/components/ui/card";
 import { Lock, User } from "lucide-react";
 import Link from "next/link";
-import { userSignin } from "@/helpers/userApiCalls";
+import { userSignin } from "@/api-calls/userApiCalls";
 import { useRouter } from "next/navigation";
 import { BackDrop, EyeButton, Loader } from "@/components/common";
-import { useQuery } from "@/custom-hooks/useQuery";
-import { useUser } from "@/custom-hooks/useUser";
+import { useQuery } from "@/contexts/queryContext";
+import { useUser } from "@/contexts/userContext";
 
 export default function Signin() {
   const { loading, call } = useQuery();
