@@ -133,21 +133,52 @@ p.user-email {
   justify-content: right;
 }
 
-.message-body {
-  text-align: left;
+.message-to .message-section {
+  display: flex;
+  flex-direction: column;
+  align-items: end;
   max-width: 60%;
+}
+
+.message-from .message-section {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  max-width: 60%;
+}
+
+.message-body {
+  display: flex;
+  justify-content: end;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  text-align: left;
+  max-width: fit-content;
   line-height: 19px;
-  font-size: 14px;
+  font-size: medium;
   word-spacing: 2px;
   word-break: break-all;
   font-weight: 400;
-  border-radius: 10px;
+  border-radius: 8px;
+}
+
+.time-status {
+  display: flex;
+  gap: 8px;
+  justify-content: end;
+  align-items: end;
+  font-size: small;
+}
+
+.message-body .date-time {
+  opacity: 0.5;
+  font-size: 12px;
 }
 
 .dark .message-to .message-body {
   padding: 1vw;
   background-color: #002c22;
-  color: #2dd4bf;
 }
 
 .message-from .message-body {

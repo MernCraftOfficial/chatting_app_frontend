@@ -1,44 +1,24 @@
 "use client";
-import React, { useState } from "react";
-import { Button } from "../../../components/ui/button";
-import { FriendAvatar } from "./friends";
-import { GroupAvatar } from "./groups";
-import {
-  Phone,
-  Github,
-  LifeBuoy,
-  Trash2,
-  Eraser,
-  Video,
-  User,
-  SendHorizontal,
-  ArrowLeft,
-  SmilePlus,
-  EllipsisVertical,
-} from "lucide-react";
-
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-
+import React, { MutableRefObject, useRef, useState } from "react";
+import { Check, CheckCheck, ClockArrowUp } from "lucide-react";
 import { ScrollArea } from "../../../components/ui/scroll-area";
 import { useActiveChat } from "@/app/uchat/contexts/activeChatContext";
 import { UChatIcon } from "../../../components/uchatIcon";
-import { useMessages } from "@/app/uchat/contexts/messagesContext";
-import { AudioPlayer, Recording, RecordingButton } from "./audioRecording";
-import { TextAreaInput } from "./textAreaInput";
+import {
+  Message,
+  MessageStatus,
+  useMessages,
+} from "@/app/uchat/contexts/messagesContext";
+
+import { useUser } from "@/contexts/userContext";
+import DateTime from "@/components/DateTime";
+import MessageInput from "./MessageInput";
+import MenuBar from "./MenuBar";
 
 export function ChatArea() {
   const { activeChat } = useActiveChat();
   const { messages } = useMessages();
-
+  const { user } = useUser();
   if (!activeChat) {
     return <NoActiveChat />;
   }
@@ -51,18 +31,34 @@ export function ChatArea() {
       <section className="chat-area w-full flex">
         <ScrollArea className="h-full w-full">
           <div className="p-4 flex items-center justify-center flex-col">
-            {activeMessages?.map((message) => (
-              <div
-                className={`message-layout ${
-                  message.from !== activeChat._id
-                    ? "message-to"
-                    : "message-from"
-                }`}
-              >
-                <span className="message-body block text-center text-xs">
-                  {message.message}
-                </span>
-              </div>
+            {activeMessages?.map((message, index, messages) => (
+              <>
+                <GroupMessageDate
+                  message={message}
+                  prevMessage={messages[index - 1]}
+                />
+                <div
+                  className={`message-layout ${
+                    message.sender !== activeChat._id
+                      ? "message-to"
+                      : "message-from"
+                  }`}
+                >
+                  <section className="message-section">
+                    <div className="message-body block text-center text-xs">
+                      <span>{message.content}</span>
+                    </div>
+                    <div className="time-status">
+                      <DisplayMessageTime date={message?.createdAt} />
+                      {user?._id === message?.sender && (
+                        <DisplayMessageStatus
+                          messageStatus={message?.messageStatus}
+                        />
+                      )}
+                    </div>
+                  </section>
+                </div>
+              </>
             ))}
           </div>
         </ScrollArea>
@@ -74,157 +70,58 @@ export function ChatArea() {
   );
 }
 
-function MenuBar() {
-  const { activeChat, setActiveChat } = useActiveChat();
+const DisplayMessageStatus = ({
+  messageStatus,
+}: {
+  messageStatus: MessageStatus;
+}) => {
   return (
-    <ul className="flex justify-between items-center border-b border-collapse py-2">
-      <li className="flex justify-center items-center">
-        <Button
-          variant={"ghost"}
-          size={"sm"}
-          className="px-1 group hover:bg-transparent"
-          onClick={() => setActiveChat(null)}
-        >
-          <ArrowLeft className="opacity-50 group-hover:opacity-100" />
-        </Button>
-        {activeChat?.isGroup ? (
-          <GroupAvatar
-            className="cursor-pointer"
-            title={activeChat?.title}
-            description={activeChat?.description}
-            profilePictureUrl={activeChat?.profilePictureUrl}
-          />
-        ) : (
-          <FriendAvatar
-            className="cursor-pointer"
-            username={activeChat?.username}
-            email={activeChat?.email}
-            profilePictureUrl={activeChat?.profilePictureUrl}
-            status={activeChat?.status ?? "OFFLINE"}
-          />
-        )}
-      </li>
-      <li>
-        <MoreOptions />
-      </li>
-    </ul>
+    <span className="message-status">
+      {messageStatus == "pending" && (
+        <ClockArrowUp className="opacity-50" size={18} />
+      )}
+      {messageStatus == "sent" && <Check className="opacity-50" size={18} />}
+      {messageStatus == "received" && (
+        <CheckCheck className="opacity-50" size={18} />
+      )}
+      {messageStatus == "read" && (
+        <CheckCheck className="text-blue-400" size={18} />
+      )}
+    </span>
   );
-}
+};
 
-export function MoreOptions() {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant={"ghost"}
-          size={"sm"}
-          className="group hover:bg-transparent"
-        >
-          <EllipsisVertical className="opacity-50 group-hover:opacity-100" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-56">
-        <DropdownMenuLabel>User Actions</DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuItem>
-            <User className="mr-2 h-4 w-4" />
-            <span>Profile</span>
-            <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            <Phone className="mr-2 h-4 w-4" />
-            <span>Call</span>
-            <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            <Video className="mr-2 h-4 w-4" />
-            <span>Video Call</span>
-            <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem>
-          <Github className="mr-2 h-4 w-4" />
-          <span>GitHub</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem>
-          <LifeBuoy className="mr-2 h-4 w-4" />
-          <span>Support</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem>
-          <Eraser className="mr-2 h-4 w-4" />
-          <span>Clear Chats</span>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem>
-          <Trash2 className="mr-2 h-4 w-4" />
-          <span>Remove</span>
-          <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
+const DisplayMessageTime = ({ date }: { date: string }) => {
+  return <DateTime className=" opacity-50" date={date} onlyTime={true} />;
+};
 
-function MessageInput() {
-  const { activeChat } = useActiveChat();
-  const [sendMessage, setSendMessage] = useState(false);
-  const [textAreaValue, setTextAreaValue] = useState<string>("");
-  const [attachment, setAttachment] = useState<string>("");
-  const [recording, setRecording] = useState<boolean>(false);
-  const handleFormSumbit = (e: React.FormEvent) => {
-    e.preventDefault();
-    reset();
-    console.log("clicked");
-  };
+const GroupMessageDate = ({
+  message,
+  prevMessage,
+}: {
+  message: Message;
+  prevMessage: undefined | Message;
+}) => {
+  const { user } = useUser();
+  let date = "",
+    dateOnly = null,
+    prevDateOnly = null;
 
-  const reset = () => {
-    setTextAreaValue("");
-    setAttachment("");
-    setRecording(false);
-    setSendMessage(false);
-  };
+  date = message?.createdAt;
+  dateOnly = new Date(date).toDateString();
+
+  prevDateOnly = new Date(prevMessage?.createdAt ?? "").toDateString();
+
+  if (dateOnly === prevDateOnly) {
+    return <></>;
+  }
 
   return (
-    <section className="w-full flex flex-col justify-center items-center">
-      {recording && <AudioPlayer />}
-
-      <form
-        id="chatForm"
-        className="w-full flex justify-center items-center gap-1 p-2"
-        onSubmit={handleFormSumbit}
-      >
-        {recording && <Recording recording={recording} reset={reset} />}
-        {!recording && (
-          <TextAreaInput
-            textAreaValue={textAreaValue}
-            setTextAreaValue={setTextAreaValue}
-            attachment={attachment}
-            setAttachment={setAttachment}
-            setSendMessage={setSendMessage}
-          />
-        )}
-
-        {sendMessage ? (
-          <Button
-            type="submit"
-            variant="secondary"
-            className="h-10 w-10 rounded-full p-3"
-            onClick={() => reset()}
-          >
-            <SendHorizontal />
-          </Button>
-        ) : (
-          <RecordingButton
-            setRecording={setRecording}
-            setSendMessage={setSendMessage}
-          />
-        )}
-      </form>
-    </section>
+    <div className="group flex justify-center items-center text-xs opacity-50 my-2 !bg-highlight !text-highlight-foreground py-2 px-4 rounded-lg">
+      <DateTime date={date} onlyDate={true} />
+    </div>
   );
-}
+};
 
 function NoActiveChat() {
   return (

@@ -1,4 +1,10 @@
-import { createContext, ReactNode, useContext, useState } from "react";
+import {
+  createContext,
+  ReactNode,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { FriendStatus, Username } from "@/types/common";
 
 const FriendContext = createContext<FriendContextProps | null>(null);
@@ -22,13 +28,19 @@ interface FriendContextProps {
   addFriend: (friend: Friend) => null | void;
   removeFriend: (id: string) => null | void;
   blockFriend: (id: string) => null | void;
+  findFriend: (id: string) => Friend[] | [];
 }
 
 export function Provider({ children }: { children: ReactNode }) {
-  const [friends, setFriends] = useState<Friend[] | null>(null);
+  const [friends, setFriends] = useState<Friend[] | []>([]);
 
   const addFriend = (friend: Friend) => {
     setFriends((prev) => [...(prev ?? []), friend]);
+  };
+
+  const findFriend = (id: string) => {
+    const friendExist = friends?.filter((friend) => friend._id === id);
+    return friendExist ?? [];
   };
 
   const removeFriend = (id: string) => {
@@ -43,9 +55,20 @@ export function Provider({ children }: { children: ReactNode }) {
   };
 
   const blockFriend = () => null;
+
+  useEffect(() => {
+    // const defaultFriends =
+  }, []);
   return (
     <FriendContext.Provider
-      value={{ friends, setFriends, addFriend, removeFriend, blockFriend }}
+      value={{
+        friends,
+        setFriends,
+        addFriend,
+        removeFriend,
+        blockFriend,
+        findFriend,
+      }}
     >
       {children}
     </FriendContext.Provider>

@@ -22,12 +22,14 @@ type TextAreaInputProps = {
   attachment: string;
   setAttachment: React.Dispatch<React.SetStateAction<string>>;
   setSendMessage: React.Dispatch<React.SetStateAction<boolean>>;
+  handleFormSumbit: Function;
 };
 
 export function TextAreaInput({
   textAreaValue,
   setTextAreaValue,
   setSendMessage,
+  handleFormSumbit,
   attachment,
   setAttachment,
 }: TextAreaInputProps) {
@@ -42,6 +44,14 @@ export function TextAreaInput({
 
     setSendMessage(false);
   };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault(); // Prevent newline
+      handleFormSumbit();
+    }
+  };
+
   return (
     <div className="group relative w-full flex justify-center items-center">
       <EmojiDrawer />
@@ -52,6 +62,7 @@ export function TextAreaInput({
         )}
         value={textAreaValue}
         onChange={handleTextAreaChange}
+        onKeyDown={handleKeyDown}
         rows={1}
         data-gramm="true"
         data-gramm_editor="true"

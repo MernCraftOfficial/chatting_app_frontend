@@ -74,28 +74,6 @@ export function Recording({ recording, reset }: RecordingProps) {
             <Mic />
           </Button>
         )}
-
-        {/* {!play && pause && (
-        <Button
-          type="button"
-          variant="secondary"
-          className="h-10 w-10 rounded-full p-3"
-          onClick={() => setPlay(true)}
-        >
-          <Play />
-        </Button>
-      )}
-
-      {play && pause && (
-        <Button
-          type="button"
-          variant="secondary"
-          className="h-10 w-10 rounded-full p-3"
-          onClick={() => setPlay(false)}
-        >
-          <Pause />
-        </Button>
-      )} */}
       </div>
     </div>
   );

@@ -13,7 +13,7 @@ import { useQuery } from "./queryContext";
 import { usePathname } from "next/navigation";
 
 export interface User {
-  id: string;
+  _id: string;
   username?: Username | null;
   email: string;
   profilePictureUrl: string;

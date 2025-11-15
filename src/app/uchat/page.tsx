@@ -2,28 +2,78 @@
 import { ChatArea } from "@/app/uchat/components/chatArea";
 import { TabList } from "@/app/uchat/components/tabList";
 import { useActiveChat } from "@/app/uchat/contexts/activeChatContext";
-import { getChatSocketInstance } from "@/lib/socket.io";
-import { useEffect } from "react";
+import { useUser } from "@/contexts/userContext";
+import { chatSocket } from "@/lib/socket.io";
+import { useCallback, useEffect, useRef } from "react";
+import { useFriends } from "./contexts/friendsContext";
+import { getUserById } from "@/api-calls/userApiCalls";
+import { Message, useMessages } from "./contexts/messagesContext";
 
 export default function UChat() {
-  const chatSocket = getChatSocketInstance();
   const { activeChat } = useActiveChat();
-  useEffect(() => {
-    console.log(chatSocket);
-    chatSocket.connect();
-    chatSocket.on("connect", () => {
-      console.log("connected");
-    });
+  const { user } = useUser();
+  const { friends, addFriend, findFriend } = useFriends();
+  const { messages, addMessage, updateMessage } = useMessages();
+  const handlePrivateMessageSent = useCallback(
+    async (message: Message) => {
+      //user sent message
+      const friendExist = findFriend(message?.receiver);
 
-    chatSocket.on("userData", (data) => {
-      console.log(data);
-    });
+      console.log(friendExist, friends);
+      if (friendExist?.length === 0) {
+        const response = await getUserById(message?.receiver);
+        if (response.success) {
+          addFriend(response.data);
+        }
+      }
+      addMessage(message?.receiver, message);
+    },
+    [user, friends, messages]
+  );
+
+  const handlePrivateMessageReceived = useCallback(
+    async (message: Message) => {
+      //user received message
+      const friendExist = findFriend(message?.sender);
+      if (friendExist?.length === 0) {
+        const response = await getUserById(message?.sender);
+        if (response.success) {
+          addFriend(response.data);
+        }
+      }
+
+      addMessage(message?.sender, message);
+    },
+    [user, friends, messages]
+  );
+
+  const handleMessageStatusChanged = useCallback(
+    async (message: Partial<Message> & { _id: string; receiver: string }) => {
+      updateMessage(message?.receiver, message);
+    },
+    [user, friends, messages]
+  );
+
+  useEffect(() => {
+    if (user?._id) {
+      chatSocket.connect(user?._id);
+    }
 
     return () => {
-      chatSocket.off("connect");
-      chatSocket.off("userData");
+      // chatSocket.disconnect();
+      chatSocket.offUserData();
     };
-  }, []);
+  }, [user?._id]);
+
+  useEffect(() => {
+    chatSocket.onPrivateMessageSent(handlePrivateMessageSent);
+    chatSocket.onPrivateMessageReceived(handlePrivateMessageReceived);
+    chatSocket.onMessageStatusChanged(handleMessageStatusChanged);
+
+    return () => {
+      chatSocket.offPrivateChat();
+    };
+  }, [friends, messages]);
 
   return (
     <>

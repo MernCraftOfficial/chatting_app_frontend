@@ -16,10 +16,13 @@ import { Friend, useFriends } from "@/app/uchat/contexts/friendsContext";
 import { FriendStatus, Username } from "@/types/common";
 import { useSearch } from "@/app/uchat/contexts/searchContext";
 import { profileBackground } from "@/helpers/profileBackgroundColor";
+import { useMessages } from "../contexts/messagesContext";
 
 export function FriendsList() {
   const { search } = useSearch();
   const { friends } = useFriends();
+  const { lastMessage } = useMessages();
+
   let friendList = search?.searchedUser;
 
   if (!search?.searchValue) {
@@ -35,7 +38,10 @@ export function FriendsList() {
       <ScrollArea className="rounded-md border h-[calc(100vh-160px)]">
         {friendList?.map((friend: Friend) => (
           <div key={friend._id}>
-            <FriendBlock friend={friend} />
+            <FriendBlock
+              friend={friend}
+              lastMessage={lastMessage[friend._id]}
+            />
           </div>
         ))}
       </ScrollArea>
@@ -43,7 +49,15 @@ export function FriendsList() {
   );
 }
 
-export function FriendBlock({ friend }: { friend: Friend }) {
+export function FriendBlock({
+  friend,
+  lastMessage,
+  unreadMessages,
+}: {
+  friend: Friend;
+  lastMessage?: any;
+  unreadMessages?: number;
+}) {
   const { activeChat, setActiveChat } = useActiveChat();
   const activeFriend: ActiveChat = {
     _id: friend?._id,
@@ -58,6 +72,7 @@ export function FriendBlock({ friend }: { friend: Friend }) {
     updatedAt: friend?.updatedAt,
   };
 
+  console.log(lastMessage);
   return (
     <div
       className={`${
@@ -71,9 +86,10 @@ export function FriendBlock({ friend }: { friend: Friend }) {
       <div className="flex justify-start gap-2 items-center">
         <FriendAvatar
           username={friend?.username}
-          email={friend?.email}
           profilePictureUrl={friend?.profilePictureUrl}
           status={friend?.status}
+          email={friend?.email}
+          lastMessage={lastMessage}
         />
       </div>
       <div className="flex justify-center items-center gap-2 rounded-full">
@@ -91,12 +107,14 @@ export function FriendAvatar({
   email,
   profilePictureUrl,
   status,
+  lastMessage,
 }: {
   className?: string;
   username?: Username;
   email?: string;
   profilePictureUrl?: string;
   status: FriendStatus;
+  lastMessage?: string;
 }) {
   const badgeColor: any = {
     busy: "bg-busy",
@@ -134,13 +152,19 @@ export function FriendAvatar({
       </div>
 
       {(username || email) && (
-        <div className="user-details px-2 flex justify-center flex-col items-start gap-0 text-xs  font-bold">
+        <div className="w-full user-details px-2 flex justify-center flex-col items-start gap-0 text-xs  font-bold">
           {username && (
             <p className="user-name inline capitalize">
               {username.firstname} {username.lastname}
             </p>
           )}
           {email && <p className="user-email inline">{email}</p>}
+          {lastMessage && (
+            <p className="user-last-message inline opacity-50 font-extralight truncate w-full">
+              {lastMessage} dsafdasflk la;sdkf jladsk;fjas dfklasdjf ;adskjf
+              adsklfj asdlk;
+            </p>
+          )}
         </div>
       )}
     </div>

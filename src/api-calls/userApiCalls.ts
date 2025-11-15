@@ -14,6 +14,18 @@ export async function getUserBySearchValue(query: string) {
   return response;
 }
 
+export async function getUserById(id: string) {
+  const params: { path: string; options: fetchProps } = {
+    path: `${env.USER_ROUTE}/${id}`,
+    options: {
+      method: "GET",
+    },
+  };
+
+  const response: Response = await customFetch(params);
+  return response;
+}
+
 export async function getGroupBySearchValue(body: any) {
   const params: { path: string; options: fetchProps } = {
     path: env.GROUP_ROUTE,
@@ -115,3 +127,16 @@ export async function userGetMe() {
   const response: Response = await customFetch(params);
   return response;
 }
+
+export default {
+  getUserBySearchValue,
+  getUserById,
+  getGroupBySearchValue,
+  userSignup,
+  userSignin,
+  userForgotPassword,
+  userOtpVerification,
+  userResetPassword,
+  userSignout,
+  userGetMe,
+};

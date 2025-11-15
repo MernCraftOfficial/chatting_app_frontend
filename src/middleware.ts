@@ -57,7 +57,6 @@ export async function middleware(request: NextRequest) {
     env.APP_ENV != "dev" &&
     !pathname.includes("auth")
   ) {
-    // If not authenticated, redirect to login page
     return NextResponse.redirect(new URL("/auth/signin", request.url));
   }
 

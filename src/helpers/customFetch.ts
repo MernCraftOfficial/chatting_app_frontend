@@ -36,6 +36,7 @@ export async function customFetch({
   //validate url
   let json_response = null;
   const url = domain[type] + (path ?? "");
+
   let errorMessage = null;
   //fetch
   try {
