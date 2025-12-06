@@ -40,12 +40,16 @@ export async function middleware(request: NextRequest) {
   if (
     (!crypto_token?.value &&
       (pathname.includes("verify-otp") ||
-        pathname.includes("reset-password"))) ||
+        pathname.includes("reset-password") ||
+        pathname.includes("verify-account"))) ||
     (crypto_token?.value &&
       pathname.includes("reset-password") &&
       otp_verified?.value != "true") ||
     (crypto_token?.value &&
       pathname.includes("verify-otp") &&
+      otp_verified?.value == "true") ||
+    (crypto_token?.value &&
+      pathname.includes("verify-account") &&
       otp_verified?.value == "true")
   ) {
     return NextResponse.redirect(new URL("/auth/signin", request.url));

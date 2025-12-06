@@ -8,11 +8,11 @@ export async function getMessagesByReceiverId(receiver: string) {
     options: {
       method: "GET" as const,
     },
-    type: 1 as const,
   };
 
   const response: Response = await customFetch(params);
   return response;
 }
 
-export default { getMessagesByReceiverId };
+const defaultExport = { getMessagesByReceiverId };
+export default defaultExport;

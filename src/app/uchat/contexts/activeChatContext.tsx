@@ -4,10 +4,13 @@ import {
   ReactNode,
   SetStateAction,
   useContext,
+  useEffect,
   useState,
 } from "react";
 import { FriendStatus, Username } from "@/types/common";
 import env from "@/lib/env";
+import { useMessages } from "./messagesContext";
+import { getMessagesByReceiverId } from "@/api-calls/messageApiCalls";
 export interface ActiveChat {
   _id: string;
   username?: Username;
@@ -17,11 +20,11 @@ export interface ActiveChat {
   isGroup: boolean;
   status?: FriendStatus;
   members?: Array<string>;
-  profilePictureUrl: string;
+  profilePictureUrl?: string;
   lastSeen?: Date;
-  language: string;
-  createdAt: Date;
-  updatedAt: Date;
+  language?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 interface ActiveChatContextProps {
@@ -40,6 +43,20 @@ export function Provider({ children }: { children: ReactNode }) {
   const [activeChat, setActiveChat] = useState<ActiveChat | null>(
     DEFAULT_ACTIVE_CHAT
   );
+
+  const { messages, addNewFriendMessage } = useMessages();
+  useEffect(() => {
+    if (activeChat?._id && !messages?.[activeChat?._id]) {
+      (async () => {
+        const response = await getMessagesByReceiverId(activeChat?._id);
+        if (response?.success) {
+          response?.data?.reverse();
+          addNewFriendMessage(response?.data[0]?.receiver, response?.data);
+          return;
+        }
+      })();
+    }
+  }, [activeChat, addNewFriendMessage, messages]);
   return (
     <ActiveChatContext.Provider value={{ activeChat, setActiveChat }}>
       {children}

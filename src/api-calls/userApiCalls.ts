@@ -26,6 +26,18 @@ export async function getUserById(id: string) {
   return response;
 }
 
+export async function getFriendsDataByIds(ids: string[]) {
+  const params: { path: string; options: fetchProps } = {
+    path: `${env.USER_ROUTE}/usersData?ids=${ids.join(",")}`,
+    options: {
+      method: "GET",
+    },
+  };
+
+  const response: Response = await customFetch(params);
+  return response;
+}
+
 export async function getGroupBySearchValue(body: any) {
   const params: { path: string; options: fetchProps } = {
     path: env.GROUP_ROUTE,
@@ -91,6 +103,19 @@ export async function userOtpVerification(body: any) {
   return response;
 }
 
+export async function userAccountVerification(body: any) {
+  const params: { path: string; options: fetchProps } = {
+    path: `${env.USER_ROUTE}/verify-account`,
+    options: {
+      method: "PATCH",
+      body: body,
+    },
+  };
+
+  const response: Response = await customFetch(params);
+  return response;
+}
+
 export async function userResetPassword(body: any) {
   const params: { path: string; options: fetchProps } = {
     path: `${env.USER_ROUTE}/reset-password`,
@@ -128,7 +153,7 @@ export async function userGetMe() {
   return response;
 }
 
-export default {
+const defaultExport = {
   getUserBySearchValue,
   getUserById,
   getGroupBySearchValue,
@@ -140,3 +165,4 @@ export default {
   userSignout,
   userGetMe,
 };
+export default defaultExport;

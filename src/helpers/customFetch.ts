@@ -10,16 +10,12 @@ export interface fetchProps {
   credentials?: string;
 }
 
-type Type = 0 | 1;
-
 export async function customFetch({
   path,
   options,
-  type = 0,
 }: {
   path: string;
   options: fetchProps;
-  type?: Type;
 }) {
   //validate headers
   if (!options.headers) {
@@ -35,18 +31,23 @@ export async function customFetch({
 
   //validate url
   let json_response = null;
-  const url = domain[type] + (path ?? "");
+  const url = env?.API_GATEWAY + (path ?? "");
 
   let errorMessage = null;
   //fetch
   try {
     const response = await fetch(url, { ...options, credentials: "include" });
     json_response = await response.json();
-    if (response.status !== 200) {
+
+    if (!response.ok) {
+      json_response.statusCode = response.status;
       errorMessage = "Something went wrong";
       if (typeof json_response?.data == "string") {
         errorMessage = json_response?.data;
+      } else if (typeof json_response?.data == "object") {
+        errorMessage = json_response?.data?.error;
       }
+
       throw new Error(errorMessage);
     }
   } catch (error: any) {
@@ -54,7 +55,6 @@ export async function customFetch({
       description: error.message,
     });
   } finally {
-    console.log(json_response);
     if (errorMessage) {
       return { ...json_response, errorMessage };
     }
@@ -62,8 +62,3 @@ export async function customFetch({
     return json_response;
   }
 }
-
-const domain = {
-  0: env.AUTH_MICROSERVICE_ROOT,
-  1: env.CHAT_MICROSERVICE_ROOT,
-};

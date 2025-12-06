@@ -18,7 +18,6 @@ export default function MessageInput() {
   const [attachment, setAttachment] = useState<string>("");
   const [recording, setRecording] = useState<boolean>(false);
   const handleFormSumbit = (e?: React.FormEvent) => {
-    console.log(user, activeChat);
     if (user?._id && activeChat?._id) {
       chatSocket.sendPrivateMessage(user?._id, activeChat?._id, textAreaValue);
     }

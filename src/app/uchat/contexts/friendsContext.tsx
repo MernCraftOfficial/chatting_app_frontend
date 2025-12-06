@@ -6,20 +6,22 @@ import {
   useState,
 } from "react";
 import { FriendStatus, Username } from "@/types/common";
+import { createFriend, getFriends } from "@/api-calls/userRelationsApiCalls";
 
 const FriendContext = createContext<FriendContextProps | null>(null);
-
+type RequestStatus = "pending" | "accepted" | "blocked" | "member";
 export interface Friend {
   _id: string;
-  username: Username;
-  email: string;
-  profilePictureUrl: string;
-  status: FriendStatus;
-  lastSeen: Date;
-  language: string;
-  createdAt: Date;
-  updatedAt: Date;
-  isVerified: boolean;
+  username?: Username;
+  email?: string;
+  profilePictureUrl?: string;
+  status?: FriendStatus;
+  lastSeen?: Date;
+  language?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+  isVerified?: boolean;
+  requestStatus?: RequestStatus;
 }
 
 interface FriendContextProps {
@@ -35,7 +37,13 @@ export function Provider({ children }: { children: ReactNode }) {
   const [friends, setFriends] = useState<Friend[] | []>([]);
 
   const addFriend = (friend: Friend) => {
-    setFriends((prev) => [...(prev ?? []), friend]);
+    (async () => {
+      await createFriend(friend?._id);
+    })();
+    setFriends((prev) => [
+      ...(prev ?? []),
+      { ...friend, requestStatus: "pending" },
+    ]);
   };
 
   const findFriend = (id: string) => {
@@ -57,7 +65,13 @@ export function Provider({ children }: { children: ReactNode }) {
   const blockFriend = () => null;
 
   useEffect(() => {
-    // const defaultFriends =
+    (async () => {
+      const response = await getFriends();
+
+      if (response.success) {
+        setFriends(response?.data);
+      }
+    })();
   }, []);
   return (
     <FriendContext.Provider

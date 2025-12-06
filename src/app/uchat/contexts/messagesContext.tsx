@@ -33,6 +33,7 @@ interface MessageContextProps {
   unreadMessages: any | null;
   setMessages: (messages: MessagesByUser) => void;
   addMessage: (userId: string, message: Message) => void;
+  addNewFriendMessage: (userId: string, messages: Message[]) => void;
   updateMessage: (
     userId: string,
     message: Partial<Message> & { _id: string }
@@ -62,6 +63,13 @@ export function Provider({ children }: { children: ReactNode }) {
     return;
   };
 
+  const addNewFriendMessage = (userId: string, messages: Message[]) => {
+    setMessages((prev) => ({ ...prev, [userId]: messages }));
+    setLastMessage({
+      [userId]: messages?.[messages?.length - 1]?.content,
+    });
+  };
+
   const updateMessage = (
     userId: string,
     message: Partial<Message> & { _id: string }
@@ -77,6 +85,7 @@ export function Provider({ children }: { children: ReactNode }) {
 
     setMessages((prev) => ({ ...prev, [userId]: updatedMessage ?? [] }));
   };
+
   const deleteMessage = (user_id: string, message_id: string) => {
     return null;
   };
@@ -87,22 +96,6 @@ export function Provider({ children }: { children: ReactNode }) {
     return null;
   };
 
-  useEffect(() => {
-    (async () => {
-      const response = await call(() =>
-        getMessagesByReceiverId("68de9ba6766469bf24c550c1")
-      );
-      if (response?.success) {
-        setMessages({ [response?.data[0]?.receiver]: response?.data });
-        setLastMessage({
-          [response?.data[0]?.receiver]:
-            response?.data?.[response?.data?.length - 1]?.content,
-        });
-        return;
-      }
-    })();
-  }, []);
-
   return (
     <MessageContext.Provider
       value={{
@@ -112,6 +105,7 @@ export function Provider({ children }: { children: ReactNode }) {
         updateMessage,
         setMessages,
         addMessage,
+        addNewFriendMessage,
         deleteMessage,
         deleteAllMessages,
         deleteAllUserMessages,

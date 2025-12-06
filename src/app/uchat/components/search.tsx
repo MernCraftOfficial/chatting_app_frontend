@@ -38,7 +38,7 @@ export function SearchInput({ activeTab }: { activeTab: string }) {
     let friendList: Friend[] | null = null;
     friendList =
       friends?.filter((friend) => {
-        if (friend?.email.includes(searchValue)) {
+        if (friend?.email?.includes(searchValue)) {
           return true;
         }
         return false;

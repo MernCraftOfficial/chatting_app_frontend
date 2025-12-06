@@ -7,6 +7,7 @@ function Skeleton({ className, repeat = 1, ...props }: SkeletonInterface) {
   return Array.from({ length: repeat }).map(function (_, index) {
     return (
       <div
+        key={index}
         className={cn(
           "animate-pulse rounded-md bg-muted w-full h-5",
           className
@@ -40,6 +41,7 @@ function InputSkeleton({ className, repeat = 1, ...props }: SkeletonInterface) {
   return Array.from({ length: repeat }).map(function (_, index) {
     return (
       <div
+        key={index}
         className={cn("animate-pulse rounded-md bg-muted w-96 h-10", className)}
         {...props}
       />
@@ -55,6 +57,7 @@ function ButtonSkeleton({
   return Array.from({ length: repeat }).map(function (_, index) {
     return (
       <div
+        key={index}
         className={cn("animate-pulse rounded-md bg-muted w-96 h-10", className)}
         {...props}
       />

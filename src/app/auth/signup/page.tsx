@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+
 import {
   Card,
   CardContent,
@@ -18,40 +19,48 @@ import { userSignup } from "@/api-calls/userApiCalls";
 import { EyeButton, Loader } from "@/components/common";
 import { useQuery } from "@/contexts/queryContext";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 export default function Signup() {
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
   const [visible, setVisible] = useState(false);
   const { loading, call } = useQuery();
-  const confirmPasswordRef = useRef(null);
+  const [passwordMatch, setPasswordMatch] = useState(true);
   const router = useRouter();
 
-  const handleOnChangeConfirmPassword = (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    setConfirmPassword(e.target.value);
-
+  useEffect(() => {
     if (password !== confirmPassword) {
-      console.log("password does not match");
+      setPasswordMatch(false);
+    } else {
+      setPasswordMatch(true);
     }
-  };
+  }, [password, confirmPassword]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
+
+    if (!passwordMatch) {
+      toast("Form Validation", {
+        description: "Password and confirm password does not match!",
+      });
+      return;
+    }
 
     // Basic validation
     if (!email) {
-      setError("Email is required");
+      toast("Form Validation", {
+        description: "Email is required",
+      });
       return;
     }
 
     if (!password) {
-      setError("Password is required");
+      toast("Form Validation", {
+        description: "Password is required",
+      });
       return;
     }
 
@@ -60,7 +69,7 @@ export default function Signup() {
     );
 
     if (response.success) {
-      router.replace("verify-otp");
+      router.replace("verify-account");
     }
   };
 
@@ -75,12 +84,6 @@ export default function Signup() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            {error && (
-              <div className="bg-red-50 border border-red-300 text-red-800 px-4 py-2 rounded">
-                {error}
-              </div>
-            )}
-
             <div className="space-y-2">
               <Label htmlFor="username">Username</Label>
               <div className="relative">
@@ -153,9 +156,10 @@ export default function Signup() {
                   autoComplete="new-confirm-password"
                   placeholder="Confirm your password"
                   value={confirmPassword}
-                  ref={confirmPasswordRef}
-                  onChange={(e) => handleOnChangeConfirmPassword(e)}
-                  className="pl-10"
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className={`pl-10 ${
+                    !passwordMatch ? "border-destructive" : ""
+                  }`}
                 />
                 <EyeButton visible={visible} setVisible={setVisible} />
               </div>

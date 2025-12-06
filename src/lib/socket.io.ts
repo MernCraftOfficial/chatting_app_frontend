@@ -30,8 +30,7 @@ class ChatSocketManager {
 
   constructor() {
     console.log("creating new socket instance");
-    const chatNamespace: string =
-      env.CHAT_MICROSERVICE_ROOT + env.SOCKET_NAMESPACE;
+    const chatNamespace: string = env.CHAT_SOCKET_ROOT + env.SOCKET_NAMESPACE;
     this.socket = io(chatNamespace, {
       autoConnect: false,
       reconnection: true,
@@ -53,6 +52,12 @@ class ChatSocketManager {
 
     this.socket.on("reconnect", () => {
       this.sendUserData(userId);
+    });
+
+    this.socket.on("reconnect_attempt", (attempt) => {
+      toast("Socket Connection", {
+        description: "Reconnecting to the socket!",
+      });
     });
   }
 

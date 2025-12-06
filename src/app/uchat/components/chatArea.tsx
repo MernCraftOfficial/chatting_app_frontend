@@ -39,7 +39,9 @@ export function ChatArea() {
                 />
                 <div
                   className={`message-layout ${
-                    message.sender !== activeChat._id
+                    message.sender == message.receiver
+                      ? "message-to"
+                      : message.sender !== activeChat._id
                       ? "message-to"
                       : "message-from"
                   }`}

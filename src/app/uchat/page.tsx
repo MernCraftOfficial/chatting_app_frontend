@@ -28,7 +28,7 @@ export default function UChat() {
       }
       addMessage(message?.receiver, message);
     },
-    [user, friends, messages]
+    [friends, addFriend, addMessage, findFriend]
   );
 
   const handlePrivateMessageReceived = useCallback(
@@ -44,14 +44,14 @@ export default function UChat() {
 
       addMessage(message?.sender, message);
     },
-    [user, friends, messages]
+    [addFriend, addMessage, findFriend]
   );
 
   const handleMessageStatusChanged = useCallback(
     async (message: Partial<Message> & { _id: string; receiver: string }) => {
       updateMessage(message?.receiver, message);
     },
-    [user, friends, messages]
+    [updateMessage]
   );
 
   useEffect(() => {
@@ -73,7 +73,13 @@ export default function UChat() {
     return () => {
       chatSocket.offPrivateChat();
     };
-  }, [friends, messages]);
+  }, [
+    friends,
+    messages,
+    handleMessageStatusChanged,
+    handlePrivateMessageReceived,
+    handlePrivateMessageSent,
+  ]);
 
   return (
     <>

@@ -3,15 +3,18 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FriendsList } from "./friends";
 import { GroupsList } from "./groups";
 import { SearchInput } from "./search";
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
 import { User, Users } from "lucide-react";
 
 export function TabList() {
   const [activeTab, setActiveTab] = useState<string>("");
-  const tabValues = [
-    { value: "friends", content: <FriendsList />, icon: <User size={20} /> },
-    { value: "groups", content: <GroupsList />, icon: <Users size={20} /> },
-  ];
+  const tabValues = useMemo(
+    () => [
+      { value: "friends", content: <FriendsList />, icon: <User size={20} /> },
+      { value: "groups", content: <GroupsList />, icon: <Users size={20} /> },
+    ],
+    []
+  );
 
   const handleTabChange = (value: string) => {
     setActiveTab(value);
@@ -30,7 +33,7 @@ export function TabList() {
     } else {
       handleTabChange("friends");
     }
-  }, []);
+  }, [tabValues]);
 
   return (
     <>
@@ -48,7 +51,11 @@ export function TabList() {
         <SearchInput activeTab={activeTab} />
         {tabValues.map(function ({ value, content }, index) {
           return (
-            <TabsContent id={value + "Content"} value={value}>
+            <TabsContent
+              key={index + value}
+              id={value + "Content"}
+              value={value}
+            >
               {content}
             </TabsContent>
           );

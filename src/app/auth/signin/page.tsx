@@ -38,6 +38,8 @@ export default function Signin() {
     if (response?.success) {
       setUser(response.data);
       router.replace("/dashboard");
+    } else if (response?.statusCode == 403) {
+      router.replace("verify-account");
     }
   };
 
@@ -98,7 +100,7 @@ export default function Signin() {
               </Button>
 
               <div className="text-center text-sm text-gray-600">
-                <span>Don't have an account?</span>
+                <span>Don&apos;t have an account?</span>
                 &nbsp;
                 <Link
                   href="/auth/signup"

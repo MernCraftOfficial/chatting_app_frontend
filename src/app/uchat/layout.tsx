@@ -25,9 +25,9 @@ export default function UChatLayout({
         <FriendsProvider>
           <GroupsProvider>
             <SearchProvider>
-              <ActiveChatProvider>
-                <MessageProvider>{children}</MessageProvider>
-              </ActiveChatProvider>
+              <MessageProvider>
+                <ActiveChatProvider>{children}</ActiveChatProvider>
+              </MessageProvider>
             </SearchProvider>
           </GroupsProvider>
         </FriendsProvider>

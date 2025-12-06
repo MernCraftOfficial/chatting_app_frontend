@@ -40,7 +40,7 @@ export function FriendsList() {
           <div key={friend._id}>
             <FriendBlock
               friend={friend}
-              lastMessage={lastMessage[friend._id]}
+              lastMessage={lastMessage?.[friend._id]}
             />
           </div>
         ))}
@@ -72,7 +72,6 @@ export function FriendBlock({
     updatedAt: friend?.updatedAt,
   };
 
-  console.log(lastMessage);
   return (
     <div
       className={`${
@@ -113,7 +112,7 @@ export function FriendAvatar({
   username?: Username;
   email?: string;
   profilePictureUrl?: string;
-  status: FriendStatus;
+  status?: FriendStatus;
   lastMessage?: string;
 }) {
   const badgeColor: any = {
@@ -146,7 +145,7 @@ export function FriendAvatar({
         </Avatar>
         <Badge
           className={`absolute bottom-0 right-0 h-3 w-3 z-50 rounded-full p-0 ${
-            badgeColor[status?.toLowerCase()]
+            badgeColor[status?.toLowerCase() ?? "default"]
           }`}
         ></Badge>
       </div>
@@ -161,8 +160,7 @@ export function FriendAvatar({
           {email && <p className="user-email inline">{email}</p>}
           {lastMessage && (
             <p className="user-last-message inline opacity-50 font-extralight truncate w-full">
-              {lastMessage} dsafdasflk la;sdkf jladsk;fjas dfklasdjf ;adskjf
-              adsklfj asdlk;
+              {lastMessage}
             </p>
           )}
         </div>
