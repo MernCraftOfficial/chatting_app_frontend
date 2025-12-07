@@ -1,4 +1,10 @@
-import { createContext, ReactNode, useContext, useState } from "react";
+import {
+  createContext,
+  ReactNode,
+  useCallback,
+  useContext,
+  useState,
+} from "react";
 
 interface QueryContextProps {
   loading: boolean;
@@ -14,7 +20,7 @@ export function Provider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const call = async (callback: () => Promise<any>) => {
+  const call = useCallback(async (callback: () => Promise<any>) => {
     try {
       setLoading(true);
 
@@ -28,7 +34,7 @@ export function Provider({ children }: { children: ReactNode }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   return (
     <QueryContext.Provider value={{ loading, data, error, call }}>

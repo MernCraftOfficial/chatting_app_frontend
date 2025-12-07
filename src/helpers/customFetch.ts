@@ -34,6 +34,8 @@ export async function customFetch({
   const url = env?.API_GATEWAY + (path ?? "");
 
   let errorMessage = null;
+
+  console.log(url, options);
   //fetch
   try {
     const response = await fetch(url, { ...options, credentials: "include" });
@@ -48,10 +50,12 @@ export async function customFetch({
         errorMessage = json_response?.data?.error;
       }
 
-      throw new Error(errorMessage);
+      toast("Api Error", {
+        description: errorMessage,
+      });
     }
   } catch (error: any) {
-    toast("API Error", {
+    toast("Fetch Error", {
       description: error.message,
     });
   } finally {
