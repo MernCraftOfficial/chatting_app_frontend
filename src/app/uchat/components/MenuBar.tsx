@@ -54,7 +54,7 @@ export default function MenuBar() {
             username={activeChat?.username}
             email={activeChat?.email}
             profilePictureUrl={activeChat?.profilePictureUrl}
-            status={activeChat?.status ?? "OFFLINE"}
+            status={activeChat?.status ?? "offline"}
           />
         )}
       </li>
