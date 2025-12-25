@@ -21,7 +21,6 @@ import { useMessages } from "../contexts/messagesContext";
 export function FriendsList() {
   const { search } = useSearch();
   const { friends } = useFriends();
-  const { lastMessage } = useMessages();
 
   let friendList = search?.searchedUser;
 
@@ -38,10 +37,7 @@ export function FriendsList() {
       <ScrollArea className="rounded-md border h-[calc(100vh-160px)]">
         {friendList?.map((friend: Friend) => (
           <div key={friend._id}>
-            <FriendBlock
-              friend={friend}
-              lastMessage={lastMessage?.[friend._id]}
-            />
+            <FriendBlock friend={friend} />
           </div>
         ))}
       </ScrollArea>
@@ -49,15 +45,7 @@ export function FriendsList() {
   );
 }
 
-export function FriendBlock({
-  friend,
-  lastMessage,
-  unreadMessages,
-}: {
-  friend: Friend;
-  lastMessage?: any;
-  unreadMessages?: number;
-}) {
+export function FriendBlock({ friend }: { friend: Friend }) {
   const { activeChat, setActiveChat } = useActiveChat();
   const activeFriend: ActiveChat = {
     _id: friend?._id,
@@ -88,14 +76,13 @@ export function FriendBlock({
           profilePictureUrl={friend?.profilePictureUrl}
           status={friend?.status}
           email={friend?.email}
-          lastMessage={lastMessage}
         />
       </div>
-      <div className="flex justify-center items-center gap-2 rounded-full">
-        {/* <Badge className="w-full rounded-full flex justify-center items-center text-[8px]">
-            99
-          </Badge> */}
-      </div>
+      {friend?.unreadMessages ? (
+        <Badge className="">{friend?.unreadMessages}</Badge>
+      ) : (
+        ""
+      )}
     </div>
   );
 }
@@ -106,19 +93,18 @@ export function FriendAvatar({
   email,
   profilePictureUrl,
   status,
-  lastMessage,
 }: {
   className?: string;
   username?: Username;
   email?: string;
   profilePictureUrl?: string;
   status?: FriendStatus;
-  lastMessage?: string;
 }) {
   const badgeColor: any = {
     busy: "bg-busy",
     active: "bg-active",
     away: "bg-away",
+    offline: "bg-offline",
   };
 
   const avatarBackground: string =
@@ -127,7 +113,7 @@ export function FriendAvatar({
     ];
 
   return (
-    <div className="flex justify-center items-center">
+    <div className="flex justify-between items-center">
       <div className="relative">
         <Avatar className={cn(className)}>
           <AvatarImage
@@ -145,11 +131,10 @@ export function FriendAvatar({
         </Avatar>
         <Badge
           className={`absolute bottom-0 right-0 h-3 w-3 z-50 rounded-full p-0 ${
-            badgeColor[status?.toLowerCase() ?? "default"]
+            badgeColor[status?.toLowerCase() ?? "offline"]
           }`}
         ></Badge>
       </div>
-
       {(username || email) && (
         <div className="w-full user-details px-2 flex justify-center flex-col items-start gap-0 text-xs  font-bold">
           {username && (
@@ -158,11 +143,6 @@ export function FriendAvatar({
             </p>
           )}
           {email && <p className="user-email inline">{email}</p>}
-          {lastMessage && (
-            <p className="user-last-message inline opacity-50 font-extralight truncate w-full">
-              {lastMessage}
-            </p>
-          )}
         </div>
       )}
     </div>

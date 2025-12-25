@@ -22,6 +22,8 @@ export interface Friend {
   updatedAt?: Date;
   isVerified?: boolean;
   requestStatus?: RequestStatus;
+  lastMessage?: string | null;
+  unreadMessages?: number;
 }
 
 interface FriendContextProps {
@@ -31,11 +33,11 @@ interface FriendContextProps {
   removeFriend: (id: string) => null | void;
   blockFriend: (id: string) => null | void;
   findFriend: (id: string) => Friend[] | [];
+  updateFriend: (id: string, data: Partial<Friend>) => null | void;
 }
 
 export function Provider({ children }: { children: ReactNode }) {
   const [friends, setFriends] = useState<Friend[] | []>([]);
-
   const addFriend = (friend: Friend) => {
     (async () => {
       await createFriend(friend?._id);
@@ -44,6 +46,18 @@ export function Provider({ children }: { children: ReactNode }) {
       ...(prev ?? []),
       { ...friend, requestStatus: "pending" },
     ]);
+  };
+
+  const updateFriend = (id: string, data: Partial<Friend>) => {
+    const updatedFriends = friends.map((friend) => {
+      if (friend?._id === id) {
+        return { ...friend, ...data };
+      }
+
+      return friend;
+    });
+
+    setFriends(updatedFriends);
   };
 
   const findFriend = (id: string) => {
@@ -73,6 +87,7 @@ export function Provider({ children }: { children: ReactNode }) {
       }
     })();
   }, []);
+
   return (
     <FriendContext.Provider
       value={{
@@ -82,6 +97,7 @@ export function Provider({ children }: { children: ReactNode }) {
         removeFriend,
         blockFriend,
         findFriend,
+        updateFriend,
       }}
     >
       {children}

@@ -1,5 +1,5 @@
 "use client";
-import React, { MutableRefObject, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { Check, CheckCheck, ClockArrowUp } from "lucide-react";
 import { ScrollArea } from "../../../components/ui/scroll-area";
 import { useActiveChat } from "@/app/uchat/contexts/activeChatContext";
@@ -19,11 +19,18 @@ export function ChatArea() {
   const { activeChat } = useActiveChat();
   const { messages } = useMessages();
   const { user } = useUser();
+  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const activeMessages: Message[] = useMemo(() => {
+    return activeChat ? messages?.[activeChat?._id] ?? [] : [];
+  }, [messages, activeChat]);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [activeMessages]);
+
   if (!activeChat) {
     return <NoActiveChat />;
   }
-
-  const activeMessages = messages?.[activeChat._id];
 
   return (
     <>
@@ -63,6 +70,7 @@ export function ChatArea() {
               </>
             ))}
           </div>
+          <div ref={bottomRef} />
         </ScrollArea>
       </section>
       <section className="absolute w-full bottom-0 flex justify-center items-center">

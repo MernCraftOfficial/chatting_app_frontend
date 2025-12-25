@@ -89,7 +89,7 @@ export const Provider: FC<UserProviderProps> = ({ children }) => {
         setUser(apiResponse?.data);
       }
     })();
-  }, []);
+  }, [call, pathname]);
 
   return (
     <UserContext.Provider

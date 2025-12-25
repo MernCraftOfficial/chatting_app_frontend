@@ -158,7 +158,9 @@ export default function Signup() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   className={`pl-10 ${
-                    !passwordMatch ? "border-destructive" : ""
+                    !passwordMatch
+                      ? "border-destructive focus-visible:ring-0"
+                      : ""
                   }`}
                 />
                 <EyeButton visible={visible} setVisible={setVisible} />

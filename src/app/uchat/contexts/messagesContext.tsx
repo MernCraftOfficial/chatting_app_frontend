@@ -29,14 +29,17 @@ export interface MessagesByUser {
 
 interface MessageContextProps {
   messages: MessagesByUser | null;
-  lastMessage: any | null;
-  unreadMessages: any | null;
   setMessages: (messages: MessagesByUser) => void;
   addMessage: (userId: string, message: Message) => void;
   addNewFriendMessage: (userId: string, messages: Message[]) => void;
   updateMessage: (
     userId: string,
     message: Partial<Message> & { _id: string }
+  ) => void;
+  updateMessageStatus: (
+    userId: string,
+    messageStatus: MessageStatus,
+    receivedAt?: string
   ) => void;
   deleteMessage: (user_id: string, message_id: string) => void;
   deleteAllMessages: (user_id: string) => void;
@@ -51,10 +54,7 @@ export function Provider({ children }: { children: ReactNode }) {
     DEFAULT_MSG = env.DEFAULT_MSG;
   }
 
-  const { call } = useQuery();
   const [messages, setMessages] = useState<MessagesByUser | null>(DEFAULT_MSG);
-  const [lastMessage, setLastMessage] = useState<any>(null);
-  const [unreadMessages, setUnreadMessages] = useState<any>(null);
   const addMessage = (userId: string, message: Message) => {
     setMessages((prev) => ({
       ...prev,
@@ -65,25 +65,48 @@ export function Provider({ children }: { children: ReactNode }) {
 
   const addNewFriendMessage = (userId: string, messages: Message[]) => {
     setMessages((prev) => ({ ...prev, [userId]: messages }));
-    setLastMessage({
-      [userId]: messages?.[messages?.length - 1]?.content,
-    });
   };
 
   const updateMessage = (
     userId: string,
     message: Partial<Message> & { _id: string }
   ) => {
-    const updatedMessage = messages?.[userId]?.map((msg) => {
-      if (msg?._id === message?._id) {
-        return { ...msg, ...message };
-      }
-      return msg;
+    setMessages((prev) => {
+      const updatedMessage = prev?.[userId]?.map((msg) => {
+        if (msg?._id === message?._id) {
+          return { ...msg, ...message };
+        }
+        return msg;
+      });
+
+      return { ...prev, [userId]: updatedMessage ?? [] };
     });
+  };
 
-    console.log(messages, updateMessage, userId, message);
+  const updateMessageStatus = (
+    userId: string,
+    messageStatus: MessageStatus,
+    receivedAt?: string
+  ) => {
+    setMessages((prev) => {
+      if (prev?.[userId]) {
+        const updatedMessage = prev?.[userId]?.map((msg) => {
+          if (msg?.messageStatus == "read") {
+            return msg;
+          }
 
-    setMessages((prev) => ({ ...prev, [userId]: updatedMessage ?? [] }));
+          return {
+            ...msg,
+            messageStatus,
+            ...(receivedAt ? { receivedAt } : {}),
+          };
+        });
+
+        return { ...prev, [userId]: updatedMessage ?? [] };
+      }
+
+      return prev;
+    });
   };
 
   const deleteMessage = (user_id: string, message_id: string) => {
@@ -96,13 +119,16 @@ export function Provider({ children }: { children: ReactNode }) {
     return null;
   };
 
+  useEffect(() => {
+    console.log("messages updated", messages);
+  }, [messages]);
+
   return (
     <MessageContext.Provider
       value={{
         messages,
-        lastMessage,
-        unreadMessages,
         updateMessage,
+        updateMessageStatus,
         setMessages,
         addMessage,
         addNewFriendMessage,

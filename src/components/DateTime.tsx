@@ -22,7 +22,6 @@ const DateTime: React.FC<DateTimeProps> = ({
   const tz = timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
   const dateObj = typeof date === "string" ? new Date(date) : date;
 
-  console.log(timeZone, dateObj, date);
   // Default formatting logic
   let options: Intl.DateTimeFormatOptions = format || {
     year: "numeric",

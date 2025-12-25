@@ -51,7 +51,7 @@ export function Provider({ children }: { children: ReactNode }) {
         const response = await getMessagesByReceiverId(activeChat?._id);
         if (response?.success) {
           response?.data?.reverse();
-          addNewFriendMessage(response?.data[0]?.receiver, response?.data);
+          addNewFriendMessage(activeChat?._id, response?.data);
           return;
         }
       })();

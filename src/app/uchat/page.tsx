@@ -7,19 +7,21 @@ import { chatSocket } from "@/lib/socket.io";
 import { useCallback, useEffect, useRef } from "react";
 import { useFriends } from "./contexts/friendsContext";
 import { getUserById } from "@/api-calls/userApiCalls";
-import { Message, useMessages } from "./contexts/messagesContext";
+import {
+  Message,
+  MessageStatus,
+  useMessages,
+} from "./contexts/messagesContext";
 
 export default function UChat() {
-  const { activeChat } = useActiveChat();
+  const { activeChat, setActiveChat } = useActiveChat();
   const { user } = useUser();
-  const { friends, addFriend, findFriend } = useFriends();
-  const { messages, addMessage, updateMessage } = useMessages();
+  const { addFriend, findFriend, updateFriend } = useFriends();
+  const { addMessage, updateMessageStatus } = useMessages();
   const handlePrivateMessageSent = useCallback(
     async (message: Message) => {
       //user sent message
       const friendExist = findFriend(message?.receiver);
-
-      console.log(friendExist, friends);
       if (friendExist?.length === 0) {
         const response = await getUserById(message?.receiver);
         if (response.success) {
@@ -28,7 +30,7 @@ export default function UChat() {
       }
       addMessage(message?.receiver, message);
     },
-    [friends, addFriend, addMessage, findFriend]
+    [addFriend, addMessage, findFriend]
   );
 
   const handlePrivateMessageReceived = useCallback(
@@ -47,39 +49,77 @@ export default function UChat() {
     [addFriend, addMessage, findFriend]
   );
 
-  const handleMessageStatusChanged = useCallback(
-    async (message: Partial<Message> & { _id: string; receiver: string }) => {
-      updateMessage(message?.receiver, message);
+  const handleMessageStatusChange = useCallback(
+    (
+      receiver: string | null,
+      messageStatus: MessageStatus,
+      receivedAt?: string
+    ) => {
+      if (receiver) {
+        updateMessageStatus(receiver, messageStatus, receivedAt);
+      }
     },
-    [updateMessage]
+    [updateMessageStatus]
   );
 
   useEffect(() => {
     if (user?._id) {
-      chatSocket.connect(user?._id);
+      chatSocket.connect();
     }
 
     return () => {
-      // chatSocket.disconnect();
       chatSocket.offUserData();
     };
   }, [user?._id]);
 
   useEffect(() => {
     chatSocket.onPrivateMessageSent(handlePrivateMessageSent);
-    chatSocket.onPrivateMessageReceived(handlePrivateMessageReceived);
-    chatSocket.onMessageStatusChanged(handleMessageStatusChanged);
-
+    chatSocket.onPrivateMessageReceived(
+      handlePrivateMessageReceived,
+      activeChat?._id ?? ""
+    );
     return () => {
       chatSocket.offPrivateChat();
     };
-  }, [
-    friends,
-    messages,
-    handleMessageStatusChanged,
-    handlePrivateMessageReceived,
-    handlePrivateMessageSent,
-  ]);
+  }, [handlePrivateMessageReceived, handlePrivateMessageSent, activeChat]);
+
+  useEffect(() => {
+    chatSocket.onFriendConnect((data) => {
+      if (user?._id != data?._id) {
+        updateFriend(data?._id, { status: "active" });
+        setActiveChat((prev) => {
+          if (prev && prev?._id === data?._id) {
+            return { ...prev, status: "active" };
+          }
+
+          return prev;
+        });
+      }
+    });
+
+    chatSocket.onFriendDisconnect((data) => {
+      if (user?._id != data?._id) {
+        updateFriend(data?._id, { status: "offline" });
+        setActiveChat((prev) => {
+          if (prev && prev?._id === data?._id) {
+            return { ...prev, status: "offline" };
+          }
+
+          return prev;
+        });
+      }
+    });
+  }, [user, updateFriend]);
+
+  useEffect(() => {
+    if (activeChat?._id) {
+      chatSocket.markMessageAsRead(activeChat?._id);
+    }
+  }, [activeChat]);
+
+  useEffect(() => {
+    chatSocket.onMessageStatusChanged(handleMessageStatusChange);
+  }, []);
 
   return (
     <>

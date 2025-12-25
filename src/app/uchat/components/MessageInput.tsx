@@ -9,6 +9,7 @@ import { AudioPlayer, Recording, RecordingButton } from "./audioRecording";
 import { TextAreaInput } from "./textAreaInput";
 import { chatSocket } from "@/lib/socket.io";
 import { useUser } from "@/contexts/userContext";
+import { toast } from "sonner";
 
 export default function MessageInput() {
   const { activeChat } = useActiveChat();
@@ -18,12 +19,11 @@ export default function MessageInput() {
   const [attachment, setAttachment] = useState<string>("");
   const [recording, setRecording] = useState<boolean>(false);
   const handleFormSumbit = (e?: React.FormEvent) => {
-    if (user?._id && activeChat?._id) {
-      chatSocket.sendPrivateMessage(user?._id, activeChat?._id, textAreaValue);
+    if (user?._id && activeChat?._id && textAreaValue) {
+      chatSocket.sendPrivateMessage(activeChat?._id, textAreaValue);
     }
     e?.preventDefault();
     reset();
-    console.log("clicked");
   };
 
   const reset = () => {

@@ -20,16 +20,19 @@ import { userAccountVerification } from "@/api-calls/userApiCalls";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@/contexts/queryContext";
 import { Loader } from "@/components/common";
+import { useUser } from "@/contexts/userContext";
 
 export default function InputOTPWithSeparator() {
   const [otp, setOtp] = useState("");
+  const { setUser } = useUser();
   const { loading, call } = useQuery();
   const router = useRouter();
   const handleOnSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const res = await call(() => userAccountVerification({ otp }));
     if (res.success) {
-      router.replace("signin");
+      setUser(res.data);
+      router.replace("/dashboard");
     }
   };
 

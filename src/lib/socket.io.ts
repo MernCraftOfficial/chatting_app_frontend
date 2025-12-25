@@ -1,6 +1,7 @@
 import { io, Socket } from "socket.io-client";
 import env from "@/lib/env";
 import { toast } from "sonner";
+import { MessageStatus } from "@/app/uchat/contexts/messagesContext";
 
 //singleton design pattern
 // let chatSocketInstance: Socket | null = null;
@@ -38,20 +39,25 @@ class ChatSocketManager {
       reconnectionDelayMax: 5000,
       reconnectionAttempts: 5,
       transports: ["websocket"],
+      withCredentials: true,
     });
   }
 
-  connect(userId: string) {
+  connect() {
     if (this.socket.connected) return;
 
     this.socket.connect();
 
     this.socket.on("connect", () => {
-      this.sendUserData(userId);
+      toast("Socket Connection", {
+        description: "You are successfully connected!",
+      });
     });
 
     this.socket.on("reconnect", () => {
-      this.sendUserData(userId);
+      toast("Socket Connection", {
+        description: "You are successfully re-connected!",
+      });
     });
 
     this.socket.on("reconnect_attempt", (attempt) => {
@@ -59,28 +65,29 @@ class ChatSocketManager {
         description: "Reconnecting to the socket!",
       });
     });
-  }
 
-  sendUserData(userId: string) {
-    this.socket.emit("userData", { _id: userId }, (ack: string) => {
-      toast("Socket Connection", {
-        description: ack,
+    this.socket.on("connect_error", (err) => {
+      toast("Socket Connection Error", {
+        description: err.message,
       });
     });
   }
 
-  onUserData(callback: (data: any) => void) {
-    this.socket.on("userData", callback);
+  onFriendDisconnect(callback: (data: any) => void) {
+    this.socket.on("friendDisconnect", callback);
   }
 
-  sendPrivateMessage(senderId: string, receiverId: string, content: any) {
+  onFriendConnect(callback: (data: any) => void) {
+    this.socket.on("friendConnect", callback);
+  }
+
+  sendPrivateMessage(receiverId: string, content: any) {
     const timeStamp = new Date().toISOString();
     this.socket.emit(
       "privateMessage",
       {
         timeStamp: timeStamp,
         content: content,
-        sender: senderId,
         receiver: receiverId,
       },
       (ack: string) => {
@@ -97,16 +104,13 @@ class ChatSocketManager {
     });
   }
 
-  onPrivateMessageReceived(callBack: Function) {
+  onPrivateMessageReceived(callBack: Function, activeChatId: string) {
     this.socket.on("privateMessageReceived", (message) => {
-      console.log("message received");
       const receivedAt = new Date().toISOString();
       callBack({ ...message, receivedAt });
       this.socket.emit(
         "privateMessageReceived",
         {
-          _id: message?._id,
-          receiver: message?.receiver,
           sender: message?.sender,
           receivedAt: receivedAt,
         },
@@ -116,15 +120,26 @@ class ChatSocketManager {
           });
         }
       );
+
+      if (message?.sender === activeChatId) {
+        this.markMessageAsRead(activeChatId);
+      }
     });
   }
 
   onMessageStatusChanged(callBack: Function) {
-    this.socket.on("messageStatusChanged", (message) => {
-      callBack(message);
+    this.socket.on("onMessageStatusChanged", (message) => {
+      callBack(
+        message?.receiver ?? null,
+        message?.messageStatus ?? null,
+        message?.receivedAt ?? new Date().toISOString()
+      );
     });
   }
 
+  markMessageAsRead(sender: string) {
+    this.socket.emit("markMessageAsRead", { sender });
+  }
   // Optional helpers
   disconnect() {
     this.socket.off("connect");
