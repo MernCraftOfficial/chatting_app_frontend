@@ -7,10 +7,6 @@ const env = {
   GROUP_ROUTE: process.env.NEXT_PUBLIC_GROUP_ROUTE ?? "",
   DUMMY_JSON: process.env.NEXT_PUBLIC_DUMMY_JSON ?? "",
   APP_ENV: process.env.NEXT_PUBLIC_APP_ENV ?? "",
-  DEFAULT_USER: JSON.parse(process.env.NEXT_PUBLIC_DEFAULT_USER ?? "") ?? null,
-  DEFAULT_MSG: JSON.parse(process.env.NEXT_PUBLIC_DEFAULT_MSG ?? "") ?? null,
-  DEFAULT_ACTIVE_CHAT:
-    JSON.parse(process.env.NEXT_PUBLIC_DEFAULT_ACTIVE_CHAT ?? "") ?? null,
   FALLBACK_IMAGE: process.env.NEXT_FALLBACK_IMAGE ?? "",
 };
 

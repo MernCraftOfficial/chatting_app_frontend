@@ -67,9 +67,7 @@ export default function UChat() {
       chatSocket.connect();
     }
 
-    return () => {
-      chatSocket.offUserData();
-    };
+    return () => chatSocket.disconnect();
   }, [user?._id]);
 
   useEffect(() => {
@@ -78,13 +76,14 @@ export default function UChat() {
       handlePrivateMessageReceived,
       activeChat?._id ?? ""
     );
+
     return () => {
       chatSocket.offPrivateChat();
     };
   }, [handlePrivateMessageReceived, handlePrivateMessageSent, activeChat]);
 
   useEffect(() => {
-    chatSocket.onFriendConnect((data) => {
+    const cleanFriendConnect = chatSocket.onFriendConnect((data) => {
       if (user?._id != data?._id) {
         updateFriend(data?._id, { status: "active" });
         setActiveChat((prev) => {
@@ -97,7 +96,7 @@ export default function UChat() {
       }
     });
 
-    chatSocket.onFriendDisconnect((data) => {
+    const cleanFriendDisconnect = chatSocket.onFriendDisconnect((data) => {
       if (user?._id != data?._id) {
         updateFriend(data?._id, { status: "offline" });
         setActiveChat((prev) => {
@@ -109,17 +108,33 @@ export default function UChat() {
         });
       }
     });
-  }, [user, updateFriend]);
+
+    return () => {
+      cleanFriendConnect();
+      cleanFriendDisconnect();
+    };
+  }, [user, updateFriend, setActiveChat]);
 
   useEffect(() => {
+    let cleanMessageRead: any = () => null;
     if (activeChat?._id) {
-      chatSocket.markMessageAsRead(activeChat?._id);
+      cleanMessageRead = chatSocket.markMessageAsRead(activeChat?._id);
     }
+
+    return () => {
+      cleanMessageRead();
+    };
   }, [activeChat]);
 
   useEffect(() => {
-    chatSocket.onMessageStatusChanged(handleMessageStatusChange);
-  }, []);
+    const cleanMessageStatusChanged = chatSocket.onMessageStatusChanged(
+      handleMessageStatusChange
+    );
+
+    return () => {
+      cleanMessageStatusChanged();
+    };
+  }, [handleMessageStatusChange]);
 
   return (
     <>

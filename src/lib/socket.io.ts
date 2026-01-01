@@ -1,31 +1,6 @@
 import { io, Socket } from "socket.io-client";
 import env from "@/lib/env";
 import { toast } from "sonner";
-import { MessageStatus } from "@/app/uchat/contexts/messagesContext";
-
-//singleton design pattern
-// let chatSocketInstance: Socket | null = null;
-
-// export const getChatSocketInstance = () => {
-//   if (!chatSocketInstance) {
-//     console.log("creating new socket instance");
-//     const chatNamespace: string =
-//       env.CHAT_MICROSERVICE_ROOT + env.SOCKET_NAMESPACE;
-
-//     console.log(chatNamespace);
-//     chatSocketInstance = io(chatNamespace, {
-//       autoConnect: false,
-//       reconnection: true,
-//       reconnectionDelay: 1000,
-//       reconnectionDelayMax: 5000,
-//       reconnectionAttempts: 5,
-//       transports: ["websocket"],
-//     });
-//   }
-
-//   return chatSocketInstance;
-// };
-
 class ChatSocketManager {
   socket: Socket;
 
@@ -75,10 +50,12 @@ class ChatSocketManager {
 
   onFriendDisconnect(callback: (data: any) => void) {
     this.socket.on("friendDisconnect", callback);
+    return () => this.socket.off("friendDisconnect");
   }
 
   onFriendConnect(callback: (data: any) => void) {
     this.socket.on("friendConnect", callback);
+    return () => this.socket.off("friendConnect");
   }
 
   sendPrivateMessage(receiverId: string, content: any) {
@@ -135,20 +112,20 @@ class ChatSocketManager {
         message?.receivedAt ?? new Date().toISOString()
       );
     });
+
+    return () => this.socket.off("privateMessage");
   }
 
   markMessageAsRead(sender: string) {
     this.socket.emit("markMessageAsRead", { sender });
+    return () => this.socket.off("markMessageAsRead");
   }
+
   // Optional helpers
   disconnect() {
     this.socket.off("connect");
     this.socket.off("reconnect");
     this.socket.disconnect();
-  }
-
-  offUserData(callback?: (data: any) => void) {
-    this.socket.off("userData", callback);
   }
 
   offPrivateChat(callback?: (data: any) => void) {
