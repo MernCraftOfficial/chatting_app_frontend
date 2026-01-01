@@ -12,6 +12,7 @@ export async function middleware(request: NextRequest) {
     cookieKeys?.crypto_token ?? "crypto_token"
   );
 
+  console.log("Cookies", request.cookies);
   console.log("CryptoToken: " + crypto_token);
   const otp_verified = request.cookies.get(
     cookieKeys?.otp_verified ?? "otp_verified"
