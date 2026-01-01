@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { env } from "process";
 import { jwtVerify } from "jose";
 // Middleware function
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const jwtSecret = new TextEncoder().encode(env.JWT_AUTH_SECRET ?? "");
-  const cookieKeys = JSON.parse(env.COOKIE_KEYS ?? "");
+  const jwtSecret = new TextEncoder().encode(process.env.JWT_AUTH_SECRET ?? "");
+  const cookieKeys = JSON.parse(process.env.COOKIE_KEYS ?? "");
   const auth_token = request.cookies.get(cookieKeys?.jwt_token ?? "auth_token");
   const crypto_token = request.cookies.get(
     cookieKeys?.crypto_token ?? "crypto_token"
@@ -58,7 +57,7 @@ export async function middleware(request: NextRequest) {
   // Check if the user is trying to access a protected route
   if (
     !auth_token?.value &&
-    env.APP_ENV != "dev" &&
+    process.env.APP_ENV != "dev" &&
     !pathname.includes("auth")
   ) {
     return NextResponse.redirect(new URL("/auth/signin", request.url));

@@ -63,9 +63,6 @@ const MessageContext = createContext<MessageContextProps | null>(null);
 
 export function Provider({ children }: { children: ReactNode }) {
   let DEFAULT_MSG = null;
-  if (env.APP_ENV == "dev") {
-    DEFAULT_MSG = env.DEFAULT_MSG;
-  }
 
   const [messages, setMessages] = useState<MessagesByUser | null>(DEFAULT_MSG);
   const addMessage = (userId: string, message: Message) => {

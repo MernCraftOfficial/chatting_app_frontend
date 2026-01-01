@@ -48,9 +48,6 @@ export const Provider: FC<UserProviderProps> = ({ children }) => {
   const { call } = useQuery();
   const pathname = usePathname();
   let DEFAULT_USER = null;
-  if (env.APP_ENV == "dev") {
-    DEFAULT_USER = env.DEFAULT_USER;
-  }
 
   const [user, setUser] = useState<User | null>(DEFAULT_USER);
   const setEmail = (email: String) => {
