@@ -177,17 +177,14 @@ p.user-email {
 }
 
 .dark .message-to .message-body {
-  padding: 1vw;
   background-color: #002c22;
 }
 
 .message-from .message-body {
-  padding: 1vw;
   background-color: rgba(0, 0, 0, 0.5);
 }
 
 .light .message-to .message-body {
-  padding: 1vw;
   background-color: #d1fae5;
 }
 

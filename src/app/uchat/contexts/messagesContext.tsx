@@ -6,14 +6,27 @@ import {
   useState,
 } from "react";
 import env from "@/lib/env";
-import { getMessagesByReceiverId } from "@/api-calls/messageApiCalls";
-import { useQuery } from "@/contexts/queryContext";
+export type MediaType = {
+  url: string; // file URL
+  publicId: string; // cloud storage ID
+  mimeType: string; // video/mp4, image/png, etc
+  size: number; // bytes
+  duration: number; // seconds (audio/video)
+  fileName: string;
+};
+
+export interface Attachment {
+  file: File;
+  messageType: MessageType;
+  url: string | null;
+}
 
 export type MessageType = "text" | "image" | "video" | "file" | "audio";
 export type MessageStatus = "pending" | "sent" | "received" | "read";
 export interface Message {
   _id: string;
   content: string;
+  media: MediaType;
   sender: string;
   receiver: string;
   messageStatus: MessageStatus;

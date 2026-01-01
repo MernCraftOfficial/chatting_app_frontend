@@ -11,6 +11,7 @@ const env = {
   DEFAULT_MSG: JSON.parse(process.env.NEXT_PUBLIC_DEFAULT_MSG ?? "") ?? null,
   DEFAULT_ACTIVE_CHAT:
     JSON.parse(process.env.NEXT_PUBLIC_DEFAULT_ACTIVE_CHAT ?? "") ?? null,
+  FALLBACK_IMAGE: process.env.NEXT_FALLBACK_IMAGE ?? "",
 };
 
 export default env;

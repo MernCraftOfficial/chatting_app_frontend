@@ -1,10 +1,12 @@
 "use client";
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Check, CheckCheck, ClockArrowUp } from "lucide-react";
 import { ScrollArea } from "../../../components/ui/scroll-area";
 import { useActiveChat } from "@/app/uchat/contexts/activeChatContext";
 import { UChatIcon } from "../../../components/uchatIcon";
 import {
+  Attachment,
+  MediaType,
   Message,
   MessageStatus,
   useMessages,
@@ -14,6 +16,11 @@ import { useUser } from "@/contexts/userContext";
 import DateTime from "@/components/DateTime";
 import MessageInput from "./MessageInput";
 import MenuBar from "./MenuBar";
+import Image from "next/image";
+import env from "@/lib/env";
+import { VideoPlayer } from "./videoPlayer";
+import { File } from "./fileDisplay";
+import { Audio } from "@/components/ui/audio";
 
 export function ChatArea() {
   const { activeChat } = useActiveChat();
@@ -54,8 +61,16 @@ export function ChatArea() {
                   }`}
                 >
                   <section className="message-section">
-                    <div className="message-body block text-center text-xs">
-                      <span>{message.content}</span>
+                    <div className="message-body py-2 px-3 block text-center text-xs">
+                      <div className="cursor-pointer">
+                        <DisplayImageVideoFileAudio
+                          messageType={message?.messageType}
+                          media={message?.media}
+                        />
+                      </div>
+                      <span className="md:text-md lg:text-lg xl:text-xl">
+                        {message.content}
+                      </span>
                     </div>
                     <div className="time-status">
                       <DisplayMessageTime date={message?.createdAt} />
@@ -142,4 +157,75 @@ function NoActiveChat() {
       <p>No active chat</p>
     </section>
   );
+}
+
+export function DisplayImageVideoFileAudio({
+  messageType,
+  media,
+}: {
+  messageType: string | null;
+  media: MediaType | Attachment;
+}) {
+  const [src, setSrc] = useState(media?.url ?? "");
+
+  useEffect(() => {
+    if (media?.url) {
+      setSrc(media.url);
+    }
+  }, [media]);
+
+  if (messageType === "file") {
+    <File
+      href={src}
+      onClick={(e) => requestFullScreen(e.currentTarget)}
+      download
+    />;
+  }
+
+  if (messageType === "audio") {
+    return (
+      <Audio
+        src={src}
+        onClick={(e) => requestFullScreen(e.currentTarget)}
+        controls
+      />
+    );
+  }
+
+  if (messageType === "video") {
+    return (
+      <VideoPlayer
+        src={src}
+        onError={() => {
+          setSrc(env.FALLBACK_IMAGE);
+        }}
+        onClick={(e) => requestFullScreen(e.currentTarget)}
+        controls
+      />
+    );
+  }
+
+  if (messageType === "image") {
+    return (
+      <Image
+        src={src}
+        alt="image"
+        width="100"
+        height="100"
+        className="object-contain"
+        onError={() => {
+          setSrc(env.FALLBACK_IMAGE);
+        }}
+        onClick={(e) => requestFullScreen(e.currentTarget)}
+      />
+    );
+  }
+
+  return null;
+}
+
+export function requestFullScreen(element: HTMLElement) {
+  if (element.requestFullscreen) {
+    element.requestFullscreen();
+  }
 }
