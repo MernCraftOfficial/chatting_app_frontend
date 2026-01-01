@@ -129,10 +129,6 @@ export function Provider({ children }: { children: ReactNode }) {
     return null;
   };
 
-  useEffect(() => {
-    console.log("messages updated", messages);
-  }, [messages]);
-
   return (
     <MessageContext.Provider
       value={{
