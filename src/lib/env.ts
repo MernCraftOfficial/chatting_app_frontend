@@ -1,14 +1,17 @@
 const env = {
-  server_root: process.env.NEXT_PUBLIC_SERVER_ROOT ?? "",
-  socket_namespace: process.env.NEXT_PUBLIC_UCHAT_SOCKET_NAMESPACE ?? "",
-  user_route: process.env.NEXT_PUBLIC_USER_ROUTE ?? "",
-  group_route: process.env.NEXT_PUBLIC_GROUP_ROUTE ?? "",
-  dummy_server: process.env.NEXT_PUBLIC_DUMMY_JSON ?? "",
-  app_env: process.env.NEXT_PUBLIC_APP_ENV ?? "",
-  default_user: JSON.parse(process.env.NEXT_PUBLIC_DEFAULT_USER ?? "") ?? null,
-  default_msg: JSON.parse(process.env.NEXT_PUBLIC_DEFAULT_MSG ?? "") ?? null,
-  default_active_chat:
+  CHAT_SOCKET_ROOT: process.env.NEXT_PUBLIC_CHAT_SOCKET_ROOT ?? "",
+  API_GATEWAY: process.env.NEXT_PUBLIC_API_GATEWAY ?? "",
+  SOCKET_NAMESPACE: process.env.NEXT_PUBLIC_UCHAT_SOCKET_NAMESPACE ?? "",
+  USER_ROUTE: process.env.NEXT_PUBLIC_USER_ROUTE ?? "",
+  CHAT_ROUTE: process.env.NEXT_PUBLIC_CHAT_ROUTE ?? "",
+  GROUP_ROUTE: process.env.NEXT_PUBLIC_GROUP_ROUTE ?? "",
+  DUMMY_JSON: process.env.NEXT_PUBLIC_DUMMY_JSON ?? "",
+  APP_ENV: process.env.NEXT_PUBLIC_APP_ENV ?? "",
+  DEFAULT_USER: JSON.parse(process.env.NEXT_PUBLIC_DEFAULT_USER ?? "") ?? null,
+  DEFAULT_MSG: JSON.parse(process.env.NEXT_PUBLIC_DEFAULT_MSG ?? "") ?? null,
+  DEFAULT_ACTIVE_CHAT:
     JSON.parse(process.env.NEXT_PUBLIC_DEFAULT_ACTIVE_CHAT ?? "") ?? null,
+  FALLBACK_IMAGE: process.env.NEXT_FALLBACK_IMAGE ?? "",
 };
 
 export default env;

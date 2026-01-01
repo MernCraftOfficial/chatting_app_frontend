@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+
 import {
   Card,
   CardContent,
@@ -14,63 +15,75 @@ import {
 
 import { Mail, Lock, User } from "lucide-react";
 import Link from "next/link";
-import { userSignup } from "@/helpers/apiCalls";
+import { userSignup } from "@/api-calls/userApiCalls";
+import { EyeButton, Loader } from "@/components/common";
+import { useQuery } from "@/contexts/queryContext";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 export default function Signup() {
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
-  const confirmPasswordRef = useRef(null);
+  const [visible, setVisible] = useState(false);
+  const { loading, call } = useQuery();
+  const [passwordMatch, setPasswordMatch] = useState(true);
+  const router = useRouter();
 
-  const handleOnChangeConfirmPassword = (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    setConfirmPassword(e.target.value);
-
+  useEffect(() => {
     if (password !== confirmPassword) {
-      console.log("password does not match");
+      setPasswordMatch(false);
+    } else {
+      setPasswordMatch(true);
     }
-  };
+  }, [password, confirmPassword]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
+
+    if (!passwordMatch) {
+      toast("Form Validation", {
+        description: "Password and confirm password does not match!",
+      });
+      return;
+    }
 
     // Basic validation
     if (!email) {
-      setError("Email is required");
+      toast("Form Validation", {
+        description: "Email is required",
+      });
       return;
     }
 
     if (!password) {
-      setError("Password is required");
+      toast("Form Validation", {
+        description: "Password is required",
+      });
       return;
     }
 
-    // Here you would typically handle authentication
-    console.log("Signup attempt", { username, email, password });
-    userSignup({ username, email, password });
+    const response = await call(() =>
+      userSignup({ username, email, password })
+    );
+
+    if (response.success) {
+      router.replace("verify-account");
+    }
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
-      <Card className="w-full max-w-md">
+    <div className="flex h-[inherit] items-center justify-center p-4">
+      <Card className="w-full md:min-w-[425px]">
         <CardHeader>
-          <CardTitle className="text-2xl">Signup</CardTitle>
+          <CardTitle className="text-2xl">Sign up</CardTitle>
           <CardDescription>
             Enter your credentials to create your account
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            {error && (
-              <div className="bg-red-50 border border-red-300 text-red-800 px-4 py-2 rounded">
-                {error}
-              </div>
-            )}
-
             <div className="space-y-2">
               <Label htmlFor="username">Username</Label>
               <div className="relative">
@@ -119,13 +132,14 @@ export default function Signup() {
                 />
                 <Input
                   id="password"
-                  type="password"
+                  type={visible ? "text" : "password"}
                   autoComplete="new-password"
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="pl-10"
                 />
+                <EyeButton visible={visible} setVisible={setVisible} />
               </div>
             </div>
 
@@ -138,25 +152,32 @@ export default function Signup() {
                 />
                 <Input
                   id="confirm_password"
-                  type="password"
+                  type={visible ? "text" : "password"}
                   autoComplete="new-confirm-password"
                   placeholder="Confirm your password"
                   value={confirmPassword}
-                  ref={confirmPasswordRef}
-                  onChange={(e) => handleOnChangeConfirmPassword(e)}
-                  className="pl-10"
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className={`pl-10 ${
+                    !passwordMatch
+                      ? "border-destructive focus-visible:ring-0"
+                      : ""
+                  }`}
                 />
+                <EyeButton visible={visible} setVisible={setVisible} />
               </div>
             </div>
 
             <Button type="submit" className="w-full">
-              Sign Up
+              {loading ? <Loader /> : "Sign up"}
             </Button>
 
             <div className="text-center text-sm text-gray-600">
               <span>Already have an account?</span>
-              <Link href="/auth/login" className="hover:underline text-primary">
-                &nbsp;Login
+              <Link
+                href="/auth/signin"
+                className="hover:underline text-primary"
+              >
+                &nbsp;Sign in
               </Link>
             </div>
           </form>

@@ -1,11 +1,11 @@
 "use client";
-import { Provider as ProvideUser } from "@/custom-hooks/useUser";
-import { Provider as ProvideActiveChat } from "@/custom-hooks/chatboard/useActiveChat";
-import { Provider as ProvideGroups } from "@/custom-hooks/chatboard/useGroups";
-import { Provider as ProvideFriends } from "@/custom-hooks/chatboard/useFriends";
-import { Provider as ProviderSearch } from "@/custom-hooks/chatboard/useSearch";
-import { Provider as ProviderQuery } from "@/custom-hooks/useQuery";
-import { Provider as ProviderMessage } from "@/custom-hooks/chatboard/useMessages";
+import { Provider as ProvideUser } from "@/contexts/userContext";
+import { Provider as ProvideActiveChat } from "@/app/uchat/contexts/activeChatContext";
+import { Provider as ProvideGroups } from "@/app/uchat/contexts/groupsContext";
+import { Provider as ProvideFriends } from "@/app/uchat/contexts/friendsContext";
+import { Provider as ProviderSearch } from "@/app/uchat/contexts/searchContext";
+import { Provider as ProviderQuery } from "@/contexts/queryContext";
+import { Provider as ProviderMessage } from "@/app/uchat/contexts/messagesContext";
 import { ReactNode } from "react";
 
 export function UserProvider({ children }: { children: ReactNode }) {
