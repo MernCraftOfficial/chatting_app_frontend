@@ -1,4 +1,6 @@
 import { ReactNode } from "react";
+import { Eye, EyeOff } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 
 function OuterLayout({ children }: { children: ReactNode }) {
   return (
@@ -17,9 +19,39 @@ export function Error({ message }: { message: string }) {
 }
 
 export function Loader() {
+  return <LoaderCircle className="animate-spin" />;
+}
+
+export function EyeButton({
+  visible,
+  setVisible,
+}: {
+  visible: boolean;
+  setVisible: Function;
+}) {
+  if (visible) {
+    return (
+      <EyeOff
+        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
+        size={20}
+        onClick={() => setVisible(false)}
+      />
+    );
+  }
+
   return (
-    <OuterLayout>
-      <p className="loader">Loading...</p>
-    </OuterLayout>
+    <Eye
+      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
+      size={20}
+      onClick={() => setVisible(true)}
+    />
   );
+}
+
+export function ErrorMessage({ error }: { error: string }) {
+  return <p className="text-red-500 text-center w-full py-2">{error}</p>;
+}
+
+export function BackDrop() {
+  return <section className="w-screen h-screen bg-transparent fixed"></section>;
 }
