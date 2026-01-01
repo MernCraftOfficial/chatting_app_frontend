@@ -35,7 +35,6 @@ export async function customFetch({
 
   let errorMessage = null;
 
-  console.log(url, options);
   //fetch
   try {
     const response = await fetch(url, { ...options, credentials: "include" });

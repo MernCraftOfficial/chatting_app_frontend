@@ -113,7 +113,6 @@ export function EmojiPopover({
   const { theme } = useTheme();
   const handleEmojiClick = (emojiData: EmojiClickData, event: MouseEvent) => {
     setTextAreaValue((prev: string) => {
-      console.log(emojiData);
       return prev + emojiData.emoji;
     });
   };

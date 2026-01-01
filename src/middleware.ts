@@ -7,9 +7,12 @@ export async function middleware(request: NextRequest) {
   const jwtSecret = new TextEncoder().encode(process.env.JWT_AUTH_SECRET ?? "");
   const cookieKeys = JSON.parse(process.env.COOKIE_KEYS ?? "");
   const auth_token = request.cookies.get(cookieKeys?.jwt_token ?? "auth_token");
+
   const crypto_token = request.cookies.get(
     cookieKeys?.crypto_token ?? "crypto_token"
   );
+
+  console.log("CryptoToken: " + crypto_token);
   const otp_verified = request.cookies.get(
     cookieKeys?.otp_verified ?? "otp_verified"
   );
@@ -19,6 +22,7 @@ export async function middleware(request: NextRequest) {
       const { payload } = await jwtVerify(auth_token?.value, jwtSecret);
 
       if (!payload) {
+        console.warn("Authentication Failed1: ", payload);
         const res = NextResponse.redirect(new URL("/auth/signin", request.url));
         request.cookies.getAll().forEach((cookie) => {
           res.cookies.delete(cookie.name);
@@ -30,10 +34,13 @@ export async function middleware(request: NextRequest) {
         return NextResponse.redirect(new URL("/uchat", request.url));
       }
     } catch (error: any) {
+      console.error("Something went wrong: ", error);
       const res = NextResponse.redirect(new URL("/auth/signin", request.url));
       res.cookies.delete("auth_token");
       return res;
     }
+  } else {
+    console.warn("Authentication Failed2:" + auth_token);
   }
 
   if (
@@ -51,6 +58,7 @@ export async function middleware(request: NextRequest) {
       pathname.includes("verify-account") &&
       otp_verified?.value == "true")
   ) {
+    console.log("verify-otp, reset-password, verfiy-account");
     return NextResponse.redirect(new URL("/auth/signin", request.url));
   }
 
@@ -60,6 +68,7 @@ export async function middleware(request: NextRequest) {
     process.env.APP_ENV != "dev" &&
     !pathname.includes("auth")
   ) {
+    console.warn("Something is off", auth_token, process.env.APP_ENV, pathname);
     return NextResponse.redirect(new URL("/auth/signin", request.url));
   }
 
