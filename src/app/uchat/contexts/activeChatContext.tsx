@@ -36,9 +36,6 @@ const ActiveChatContext = createContext<ActiveChatContextProps | null>(null);
 
 export function Provider({ children }: { children: ReactNode }) {
   let DEFAULT_ACTIVE_CHAT = null;
-  if (env.APP_ENV == "dev") {
-    DEFAULT_ACTIVE_CHAT = env.DEFAULT_ACTIVE_CHAT;
-  }
 
   const [activeChat, setActiveChat] = useState<ActiveChat | null>(
     DEFAULT_ACTIVE_CHAT
