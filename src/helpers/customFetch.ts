@@ -31,7 +31,7 @@ export async function customFetch({
 
   //validate url
   let json_response = null;
-  const url = `api/${path ?? ""}`;
+  const url = `/api/${path ?? ""}`;
 
   let errorMessage = null;
 

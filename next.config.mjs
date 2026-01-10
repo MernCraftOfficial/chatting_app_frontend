@@ -3,7 +3,7 @@ const nextConfig = {
   async rewrites() {
     return [
       {
-        source: "/:prefix*/api/:path*",
+        source: "/api/:path*",
         destination: `${process.env.API_GATEWAY}/api/:path*`,
       },
     ];

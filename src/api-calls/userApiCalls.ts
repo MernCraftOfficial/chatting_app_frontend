@@ -54,7 +54,7 @@ export async function getGroupBySearchValue(body: any) {
 
 export async function userSignup(body: any) {
   const params: { path: string; options: fetchProps } = {
-    path: `${env.USER_ROUTE}/signup`,
+    path: `${env.USER_ROUTE}/public/signup`,
     options: {
       method: "POST",
       body: body,
@@ -67,7 +67,7 @@ export async function userSignup(body: any) {
 
 export async function userSignin(body: any) {
   const params: { path: string; options: fetchProps } = {
-    path: `${env.USER_ROUTE}/signin`,
+    path: `${env.USER_ROUTE}/public/signin`,
     options: {
       method: "POST",
       body: body,
@@ -80,7 +80,7 @@ export async function userSignin(body: any) {
 
 export async function userForgotPassword(body: any) {
   const params: { path: string; options: fetchProps } = {
-    path: `${env.USER_ROUTE}/forgot-password`,
+    path: `${env.USER_ROUTE}/public/forgot-password`,
     options: {
       method: "POST",
       body: body,
@@ -93,7 +93,7 @@ export async function userForgotPassword(body: any) {
 
 export async function userOtpVerification(body: any) {
   const params: { path: string; options: fetchProps } = {
-    path: `${env.USER_ROUTE}/verify-otp`,
+    path: `${env.USER_ROUTE}/public/verify-otp`,
     options: {
       method: "POST",
       body: body,
@@ -106,7 +106,7 @@ export async function userOtpVerification(body: any) {
 
 export async function userAccountVerification(body: any) {
   const params: { path: string; options: fetchProps } = {
-    path: `${env.USER_ROUTE}/verify-account`,
+    path: `${env.USER_ROUTE}/public/verify-account`,
     options: {
       method: "PATCH",
       body: body,
@@ -119,7 +119,7 @@ export async function userAccountVerification(body: any) {
 
 export async function userResetPassword(body: any) {
   const params: { path: string; options: fetchProps } = {
-    path: `${env.USER_ROUTE}/reset-password`,
+    path: `${env.USER_ROUTE}/public/reset-password`,
     options: {
       method: "PATCH",
       body: body,
