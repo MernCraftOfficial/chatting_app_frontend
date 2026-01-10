@@ -2,45 +2,58 @@ import { io, Socket } from "socket.io-client";
 import env from "@/lib/env";
 import { toast } from "sonner";
 class ChatSocketManager {
-  socket: Socket;
+  socket!: Socket;
 
-  constructor() {
+  constructor() {}
+
+  init() {
+    if (this.socket) return this.socket; // already initialized
+
     const chatNamespace: string = `${env.CHAT_SOCKET_ROOT}/${env.SOCKET_NAMESPACE}`;
+
     this.socket = io(chatNamespace, {
       autoConnect: false,
+      transports: ["websocket"],
+      withCredentials: true,
       reconnection: true,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 5000,
       reconnectionAttempts: 5,
-      transports: ["websocket"],
-      withCredentials: true,
     });
+
+    return this.socket;
   }
 
-  connect() {
-    if (this.socket.connected) return;
+  connect(token: string) {
+    const socket = this.init();
+    if (socket?.connected) return;
 
-    this.socket.connect();
+    // inject auth BEFORE connect
+    this.socket.io.opts.query = {
+      [env.COOKIE_KEYS.jwt_token]: `Bearer ${token}`,
+    };
 
-    this.socket.on("connect", () => {
+    socket.connect();
+
+    socket.on("connect", () => {
       toast("Socket Connection", {
         description: "You are successfully connected!",
       });
     });
 
-    this.socket.on("reconnect", () => {
+    socket.on("reconnect", () => {
       toast("Socket Connection", {
         description: "You are successfully re-connected!",
       });
     });
 
-    this.socket.on("reconnect_attempt", (attempt) => {
+    socket.on("reconnect_attempt", (attempt) => {
       toast("Socket Connection", {
         description: "Reconnecting to the socket!",
       });
     });
 
-    this.socket.on("connect_error", (err) => {
+    socket.on("connect_error", (err) => {
       toast("Socket Connection Error", {
         description: err.message,
       });
@@ -122,6 +135,7 @@ class ChatSocketManager {
 
   // Optional helpers
   disconnect() {
+    if (!this.socket) return;
     this.socket.off("connect");
     this.socket.off("reconnect");
     this.socket.disconnect();

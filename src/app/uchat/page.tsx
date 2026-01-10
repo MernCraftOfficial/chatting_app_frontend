@@ -12,6 +12,7 @@ import {
   MessageStatus,
   useMessages,
 } from "./contexts/messagesContext";
+import env from "@/lib/env";
 
 export default function UChat() {
   const { activeChat, setActiveChat } = useActiveChat();
@@ -63,8 +64,12 @@ export default function UChat() {
   );
 
   useEffect(() => {
-    if (user?._id) {
-      chatSocket.connect();
+    chatSocket.init();
+  }, []);
+
+  useEffect(() => {
+    if (user?.auth_token) {
+      chatSocket.connect(user.auth_token);
     }
 
     return () => chatSocket.disconnect();

@@ -8,6 +8,7 @@ const env = {
   DUMMY_JSON: process.env.NEXT_PUBLIC_DUMMY_JSON ?? "",
   APP_ENV: process.env.NEXT_PUBLIC_APP_ENV ?? "",
   FALLBACK_IMAGE: process.env.NEXT_FALLBACK_IMAGE ?? "",
+  COOKIE_KEYS: JSON.parse(process.env.NEXT_PUBLIC_COOKIE_KEYS ?? ""),
 };
 
 export default env;

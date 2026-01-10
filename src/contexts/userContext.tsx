@@ -23,7 +23,7 @@ export interface User {
   createdAt: Date;
   updatedAt: Date;
   isVerified: boolean;
-  token: string;
+  auth_token: string;
 }
 
 interface UserContextProps {

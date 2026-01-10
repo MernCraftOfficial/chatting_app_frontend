@@ -5,7 +5,7 @@ import { jwtVerify } from "jose";
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const jwtSecret = new TextEncoder().encode(process.env.JWT_AUTH_SECRET ?? "");
-  const cookieKeys = JSON.parse(process.env.COOKIE_KEYS ?? "");
+  const cookieKeys = JSON.parse(process.env.NEXT_PUBLIC_COOKIE_KEYS ?? "");
   const auth_token = request.cookies.get(cookieKeys?.jwt_token ?? "auth_token");
 
   const crypto_token = request.cookies.get(
