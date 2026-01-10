@@ -79,5 +79,5 @@ export async function middleware(request: NextRequest) {
 
 // Define the paths to which the middleware applies
 export const config = {
-  matcher: ["/uchat/:path*", "/dashboard/:path*", "/auth/:path*"],
+  matcher: ["/", "/uchat/:path*", "/dashboard/:path*", "/auth/:path*"],
 };

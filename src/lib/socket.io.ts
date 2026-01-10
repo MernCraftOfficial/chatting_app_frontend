@@ -5,7 +5,7 @@ class ChatSocketManager {
   socket: Socket;
 
   constructor() {
-    const chatNamespace: string = env.CHAT_SOCKET_ROOT + env.SOCKET_NAMESPACE;
+    const chatNamespace: string = `${env.CHAT_SOCKET_ROOT}/${env.SOCKET_NAMESPACE}`;
     this.socket = io(chatNamespace, {
       autoConnect: false,
       reconnection: true,
