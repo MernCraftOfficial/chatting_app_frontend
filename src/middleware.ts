@@ -18,7 +18,7 @@ export async function middleware(request: NextRequest) {
     cookieKeys?.otp_verified ?? "otp_verified"
   );
 
-  if (auth_token) {
+  if (process.env.NEXT_PUBLIC_APP_ENV == "prod" && auth_token) {
     try {
       const { payload } = await jwtVerify(auth_token?.value, jwtSecret);
 
@@ -45,19 +45,20 @@ export async function middleware(request: NextRequest) {
   }
 
   if (
-    (!crypto_token?.value &&
+    process.env.NEXT_PUBLIC_APP_ENV == "prod" &&
+    ((!crypto_token?.value &&
       (pathname.includes("verify-otp") ||
         pathname.includes("reset-password") ||
         pathname.includes("verify-account"))) ||
-    (crypto_token?.value &&
-      pathname.includes("reset-password") &&
-      otp_verified?.value != "true") ||
-    (crypto_token?.value &&
-      pathname.includes("verify-otp") &&
-      otp_verified?.value == "true") ||
-    (crypto_token?.value &&
-      pathname.includes("verify-account") &&
-      otp_verified?.value == "true")
+      (crypto_token?.value &&
+        pathname.includes("reset-password") &&
+        otp_verified?.value != "true") ||
+      (crypto_token?.value &&
+        pathname.includes("verify-otp") &&
+        otp_verified?.value == "true") ||
+      (crypto_token?.value &&
+        pathname.includes("verify-account") &&
+        otp_verified?.value == "true"))
   ) {
     console.log("verify-otp, reset-password, verfiy-account");
     return NextResponse.redirect(new URL("/auth/signin", request.url));
@@ -66,7 +67,7 @@ export async function middleware(request: NextRequest) {
   // Check if the user is trying to access a protected route
   if (
     !auth_token?.value &&
-    process.env.APP_ENV != "dev" &&
+    process.env.NEXT_PUBLIC_APP_ENV == "prod" &&
     !pathname.includes("auth")
   ) {
     console.warn("Something is off", auth_token, process.env.APP_ENV, pathname);

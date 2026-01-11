@@ -117,6 +117,18 @@ export async function userAccountVerification(body: any) {
   return response;
 }
 
+export async function userResendOtp(query: string) {
+  const params: { path: string; options: fetchProps } = {
+    path: `${env.USER_ROUTE}/public/resend-otp?${query}`,
+    options: {
+      method: "GET",
+    },
+  };
+
+  const response: Response = await customFetch(params);
+  return response;
+}
+
 export async function userResetPassword(body: any) {
   const params: { path: string; options: fetchProps } = {
     path: `${env.USER_ROUTE}/public/reset-password`,

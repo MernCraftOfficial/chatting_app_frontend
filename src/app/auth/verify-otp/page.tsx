@@ -16,10 +16,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { userOtpVerification } from "@/api-calls/userApiCalls";
+import { userOtpVerification, userResendOtp } from "@/api-calls/userApiCalls";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@/contexts/queryContext";
 import { Loader } from "@/components/common";
+import { toast } from "sonner";
 
 export default function InputOTPWithSeparator() {
   const [otp, setOtp] = useState("");
@@ -30,6 +31,19 @@ export default function InputOTPWithSeparator() {
     const res = await call(() => userOtpVerification({ otp }));
     if (res.success) {
       router.replace("reset-password");
+    }
+  };
+
+  const handleResendOtp = async () => {
+    const res = await call(() => userResendOtp("type=verify-otp"));
+    if (res.success) {
+      toast("OTP Resend", {
+        description: res?.data,
+      });
+    } else {
+      toast("OTP Resend", {
+        description: res?.data + " Please clear cookies and continue",
+      });
     }
   };
 
@@ -69,6 +83,9 @@ export default function InputOTPWithSeparator() {
                 <InputOTPSlot index={5} />
               </InputOTPGroup>
             </InputOTP>
+            <Button type="button" className="w-full">
+              {loading ? <Loader /> : "Resend"}
+            </Button>
             <Button type="submit" className="w-full">
               {loading ? <Loader /> : "Proceed"}
             </Button>
