@@ -13,10 +13,23 @@ import {
   useActiveChat,
 } from "@/app/uchat/contexts/activeChatContext";
 import { Friend, useFriends } from "@/app/uchat/contexts/friendsContext";
-import { FriendStatus, Username } from "@/types/common";
+import { FriendStatus, RequestStatus, Username } from "@/types/common";
 import { useSearch } from "@/app/uchat/contexts/searchContext";
 import { profileBackground } from "@/helpers/profileBackgroundColor";
 import { useMessages } from "../contexts/messagesContext";
+import { Check, Ellipsis, Eraser, Phone, Trash2, User, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useUser } from "@/contexts/userContext";
 
 export function FriendsList() {
   const { search } = useSearch();
@@ -34,7 +47,7 @@ export function FriendsList() {
 
   return (
     <>
-      <ScrollArea className="rounded-md border h-[calc(100vh-160px)]">
+      <ScrollArea className="rounded-md border h-[calc(100dvh-160px)]">
         {friendList?.map((friend: Friend) => (
           <div key={friend._id}>
             <FriendBlock friend={friend} />
@@ -51,6 +64,9 @@ export function FriendBlock({ friend }: { friend: Friend }) {
     _id: friend?._id,
     username: friend?.username,
     email: friend?.email,
+    requestStatus: friend?.requestStatus,
+    userRelationId: friend?.userRelationId,
+    requestSentBy: friend?.requestSentBy,
     isGroup: false,
     status: friend?.status,
     profilePictureUrl: friend?.profilePictureUrl,
@@ -68,9 +84,11 @@ export function FriendBlock({ friend }: { friend: Friend }) {
           : ""
       } text-sm flex justify-between gap-2 items-center cursor-pointer p-2 chat-members-profile hover:opacity-80 `}
       id={`member_${friend._id}`}
-      onClick={() => setActiveChat(activeFriend)}
     >
-      <div className="flex justify-start gap-2 items-center">
+      <div
+        className="flex justify-start gap-2 items-center"
+        onClick={() => setActiveChat(activeFriend)}
+      >
         <FriendAvatar
           username={friend?.username}
           profilePictureUrl={friend?.profilePictureUrl}
@@ -83,6 +101,8 @@ export function FriendBlock({ friend }: { friend: Friend }) {
       ) : (
         ""
       )}
+
+      {friend?.requestStatus == "accepted" && <MoreOptions />}
     </div>
   );
 }
@@ -151,8 +171,42 @@ export function FriendAvatar({
 
 function NoFriendFound({ searchValue }: { searchValue: string | null }) {
   return (
-    <div className="flex flex-col justify-center gap-5 items-center p-3 text-center rounded-md border h-[calc(100vh-160px)]">
+    <div className="flex flex-col justify-center gap-5 items-center p-3 text-center rounded-md border h-[calc(100dvh-160px)]">
       <p>No friend found!</p>
     </div>
+  );
+}
+
+function MoreOptions() {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant={"ghost"}
+          size={"sm"}
+          className="group hover:bg-transparent"
+        >
+          <Ellipsis className="opacity-50 group-hover:opacity-100" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-36" align="end" side="bottom">
+        <>
+          <DropdownMenuItem>
+            <X className="mr-2 h-4 w-4" />
+            <span>Block</span>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+        </>
+        <DropdownMenuItem>
+          <Eraser className="mr-2 h-4 w-4" />
+          <span>Clear Chats</span>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem className="hover:!bg-destructive">
+          <Trash2 className="mr-2 h-4 w-4" />
+          <span>Remove</span>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

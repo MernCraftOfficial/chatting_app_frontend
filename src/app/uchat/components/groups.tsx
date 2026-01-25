@@ -26,7 +26,7 @@ export function GroupsList() {
 
   return (
     <>
-      <ScrollArea className="rounded-md border h-[calc(100vh-160px)]">
+      <ScrollArea className="rounded-md border h-[calc(100dvh-160px)]">
         {groupList?.map((group) => (
           <div key={group._id}>
             <GroupBlock group={group} />
@@ -120,7 +120,7 @@ export function GroupAvatar({
 
 function NoGroupFound({ searchValue }: { searchValue: string | null }) {
   return (
-    <div className="flex flex-col justify-center gap-5 items-center p-3 text-center rounded-md border h-[calc(100vh-160px)] text-wrap">
+    <div className="flex flex-col justify-center gap-5 items-center p-3 text-center rounded-md border h-[calc(100dvh-160px)] text-wrap">
       <p>No Group Found!</p>
     </div>
   );

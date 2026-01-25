@@ -58,9 +58,11 @@ export default function MenuBar() {
           />
         )}
       </li>
-      <li>
-        <MoreOptions />
-      </li>
+      {activeChat?.requestStatus == "accepted" && (
+        <li>
+          <MoreOptions />
+        </li>
+      )}
     </ul>
   );
 }

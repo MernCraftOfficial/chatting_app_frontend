@@ -7,7 +7,7 @@ import {
   useEffect,
   useState,
 } from "react";
-import { FriendStatus, Username } from "@/types/common";
+import { FriendStatus, RequestStatus, Username } from "@/types/common";
 import env from "@/lib/env";
 import { useMessages } from "./messagesContext";
 import { getMessagesByReceiverId } from "@/api-calls/messageApiCalls";
@@ -17,6 +17,9 @@ export interface ActiveChat {
   email?: string;
   title?: string;
   description?: string;
+  userRelationId?: string;
+  requestStatus?: RequestStatus;
+  requestSentBy?: string;
   isGroup: boolean;
   status?: FriendStatus;
   members?: Array<string>;
@@ -38,7 +41,7 @@ export function Provider({ children }: { children: ReactNode }) {
   let DEFAULT_ACTIVE_CHAT = null;
 
   const [activeChat, setActiveChat] = useState<ActiveChat | null>(
-    DEFAULT_ACTIVE_CHAT
+    DEFAULT_ACTIVE_CHAT,
   );
 
   const { messages, addNewFriendMessage } = useMessages();

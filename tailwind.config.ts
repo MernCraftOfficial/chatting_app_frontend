@@ -27,6 +27,10 @@ const config = {
         busy: "var(--busy)",
         active: "var(--active)",
         away: "var(--away)",
+        constructive: {
+          DEFAULT: "hsl(var(--constructive))",
+          foreground: "hsl(var(--constructive-foreground))",
+        },
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",

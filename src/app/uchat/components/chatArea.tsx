@@ -1,8 +1,18 @@
 "use client";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Check, CheckCheck, ClockArrowUp } from "lucide-react";
+import {
+  Check,
+  CheckCheck,
+  ClockArrowUp,
+  X,
+  ShieldBan,
+  TriangleAlert,
+} from "lucide-react";
 import { ScrollArea } from "../../../components/ui/scroll-area";
-import { useActiveChat } from "@/app/uchat/contexts/activeChatContext";
+import {
+  ActiveChat,
+  useActiveChat,
+} from "@/app/uchat/contexts/activeChatContext";
 import { UChatIcon } from "../../../components/uchatIcon";
 import {
   Attachment,
@@ -21,14 +31,17 @@ import env from "@/lib/env";
 import { VideoPlayer } from "./videoPlayer";
 import { File } from "./fileDisplay";
 import { Audio } from "@/components/ui/audio";
+import { Button } from "@/components/ui/button";
+import { chatSocket } from "@/lib/socket.io";
+import { useFriends } from "../contexts/friendsContext";
 
 export function ChatArea() {
-  const { activeChat } = useActiveChat();
+  const { activeChat, setActiveChat } = useActiveChat();
   const { messages } = useMessages();
   const { user } = useUser();
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const activeMessages: Message[] = useMemo(() => {
-    return activeChat ? messages?.[activeChat?._id] ?? [] : [];
+    return activeChat ? (messages?.[activeChat?._id] ?? []) : [];
   }, [messages, activeChat]);
 
   useEffect(() => {
@@ -42,55 +55,65 @@ export function ChatArea() {
   return (
     <>
       <MenuBar />
-      <section className="chat-area w-full flex">
-        <ScrollArea className="h-full w-full">
-          <div className="p-4 flex items-center justify-center flex-col">
-            {activeMessages?.map((message, index, messages) => (
-              <>
-                <GroupMessageDate
-                  message={message}
-                  prevMessage={messages[index - 1]}
-                />
-                <div
-                  className={`message-layout ${
-                    message.sender == message.receiver
-                      ? "message-to"
-                      : message.sender !== activeChat._id
-                      ? "message-to"
-                      : "message-from"
-                  }`}
-                >
-                  <section className="message-section">
-                    <div className="message-body py-2 px-3 block text-center text-xs">
-                      <div className="cursor-pointer">
-                        <DisplayImageVideoFileAudio
-                          messageType={message?.messageType}
-                          media={message?.media}
-                        />
-                      </div>
-                      <span className="md:text-md lg:text-lg xl:text-xl">
-                        {message.content}
-                      </span>
+      {activeChat?.requestStatus == "accepted" ? (
+        <>
+          <section className="chat-area w-full flex">
+            <ScrollArea className="h-full w-full">
+              <div className="p-4 flex items-center justify-center flex-col">
+                {activeMessages?.map((message, index, messages) => (
+                  <>
+                    <GroupMessageDate
+                      message={message}
+                      prevMessage={messages[index - 1]}
+                    />
+                    <div
+                      className={`message-layout ${
+                        message.sender == message.receiver
+                          ? "message-to"
+                          : message.sender !== activeChat._id
+                            ? "message-to"
+                            : "message-from"
+                      }`}
+                    >
+                      <section className="message-section">
+                        <div className="message-body py-2 px-3 block text-center text-xs">
+                          <div className="cursor-pointer">
+                            <DisplayImageVideoFileAudio
+                              messageType={message?.messageType}
+                              media={message?.media}
+                            />
+                          </div>
+                          <span className="md:text-md lg:text-lg xl:text-xl">
+                            {message.content}
+                          </span>
+                        </div>
+                        <div className="time-status">
+                          <DisplayMessageTime date={message?.createdAt} />
+                          {user?._id === message?.sender && (
+                            <DisplayMessageStatus
+                              messageStatus={message?.messageStatus}
+                            />
+                          )}
+                        </div>
+                      </section>
                     </div>
-                    <div className="time-status">
-                      <DisplayMessageTime date={message?.createdAt} />
-                      {user?._id === message?.sender && (
-                        <DisplayMessageStatus
-                          messageStatus={message?.messageStatus}
-                        />
-                      )}
-                    </div>
-                  </section>
-                </div>
-              </>
-            ))}
-          </div>
-          <div ref={bottomRef} />
-        </ScrollArea>
-      </section>
-      <section className="absolute w-full bottom-0 flex justify-center items-center">
-        <MessageInput />
-      </section>
+                  </>
+                ))}
+              </div>
+              <div ref={bottomRef} />
+            </ScrollArea>
+          </section>
+          <section className="absolute w-full bottom-0 flex justify-center items-center">
+            <MessageInput />
+          </section>
+        </>
+      ) : (
+        <FriendRequestStatus
+          activeChat={activeChat}
+          setActiveChat={setActiveChat}
+          userId={user?._id}
+        />
+      )}
     </>
   );
 }
@@ -228,4 +251,101 @@ export function requestFullScreen(element: HTMLElement) {
   if (element.requestFullscreen) {
     element.requestFullscreen();
   }
+}
+
+export function FriendRequestStatus({
+  activeChat,
+  setActiveChat,
+  userId,
+}: {
+  userId?: string;
+  setActiveChat: React.Dispatch<React.SetStateAction<ActiveChat | null>>;
+  activeChat: ActiveChat;
+}) {
+  if (activeChat?.requestSentBy == userId) {
+    return (
+      <section className="w-full h-full flex justify-center items-center flex-col">
+        {activeChat?.requestStatus == "pending" ? (
+          <TriangleAlert />
+        ) : (
+          <ShieldBan size={400} />
+        )}
+
+        <p>Your friend request is {activeChat?.requestStatus}</p>
+      </section>
+    );
+  }
+
+  if (activeChat?.requestStatus == "blocked") {
+    return (
+      <section className="w-full h-full flex justify-center items-center flex-col">
+        <ShieldBan size={200} />
+        <p>You successfully rejected the friend request.</p>
+      </section>
+    );
+  }
+
+  const { updateFriend } = useFriends();
+  const handleFriendRequestAccept = () => {
+    chatSocket.friendRequestStatusChange({
+      userRelationId: activeChat?.userRelationId,
+      entityId: activeChat?._id,
+      status: "accepted",
+    });
+    updateFriend({ _id: activeChat?._id }, { requestStatus: "accepted" });
+    setActiveChat((prev) => {
+      if (!prev) return prev;
+      return { ...prev, requestStatus: "accepted" };
+    });
+  };
+
+  const handleFriendRequestReject = () => {
+    chatSocket.friendRequestStatusChange({
+      userRelationId: activeChat?.userRelationId,
+      entityId: activeChat?._id,
+      status: "blocked",
+    });
+    updateFriend({ _id: activeChat?._id }, { requestStatus: "blocked" });
+    setActiveChat((prev) => {
+      if (!prev) return prev;
+      return { ...prev, requestStatus: "blocked" };
+    });
+  };
+
+  useEffect(() => {
+    const cleanerFunction = chatSocket?.onFriendRequestStatusChange(
+      (data: any) => {
+        updateFriend(
+          { userRelationId: data?.userRelationId },
+          { requestStatus: "blocked" },
+        );
+      },
+    );
+    return () => {
+      cleanerFunction();
+    };
+  }, []);
+
+  return (
+    <section className="w-full h-full flex justify-center items-center flex-col gap-20">
+      <div className="w-full flex justify-center gap-32 items-center">
+        <Button
+          variant="constructive"
+          className="rounded-md w-16 h-16"
+          onClick={handleFriendRequestAccept}
+        >
+          <Check />
+        </Button>
+
+        <Button
+          variant="destructive"
+          className="rounded-md w-16 h-16"
+          onClick={handleFriendRequestReject}
+        >
+          <X />
+        </Button>
+      </div>
+      <p>Accept friend request to continue chatting...</p>
+    </section>
+  );
 }

@@ -21,7 +21,7 @@ export default function UChatLayout({
   return (
     <>
       <NavBar signinButton={false} />
-      <main className="grid grid-cols-1 md:grid-cols-12 p-2 gap-2 h-[calc(100vh-64px)] fixed top-[48px] w-full">
+      <main className="grid grid-cols-1 md:grid-cols-12 p-2 gap-2 h-[calc(100dvh-64px)] fixed top-[48px] w-full">
         <FriendsProvider>
           <GroupsProvider>
             <SearchProvider>

@@ -31,7 +31,7 @@ export default function UChat() {
       }
       addMessage(message?.receiver, message);
     },
-    [addFriend, addMessage, findFriend]
+    [addFriend, addMessage, findFriend],
   );
 
   const handlePrivateMessageReceived = useCallback(
@@ -47,20 +47,20 @@ export default function UChat() {
 
       addMessage(message?.sender, message);
     },
-    [addFriend, addMessage, findFriend]
+    [addFriend, addMessage, findFriend],
   );
 
   const handleMessageStatusChange = useCallback(
     (
       receiver: string | null,
       messageStatus: MessageStatus,
-      receivedAt?: string
+      receivedAt?: string,
     ) => {
       if (receiver) {
         updateMessageStatus(receiver, messageStatus, receivedAt);
       }
     },
-    [updateMessageStatus]
+    [updateMessageStatus],
   );
 
   useEffect(() => {
@@ -79,7 +79,7 @@ export default function UChat() {
     chatSocket.onPrivateMessageSent(handlePrivateMessageSent);
     chatSocket.onPrivateMessageReceived(
       handlePrivateMessageReceived,
-      activeChat?._id ?? ""
+      activeChat?._id ?? "",
     );
 
     return () => {
@@ -90,7 +90,7 @@ export default function UChat() {
   useEffect(() => {
     const cleanFriendConnect = chatSocket.onFriendConnect((data) => {
       if (user?._id != data?._id) {
-        updateFriend(data?._id, { status: "active" });
+        updateFriend({ _id: data?._id }, { status: "active" });
         setActiveChat((prev) => {
           if (prev && prev?._id === data?._id) {
             return { ...prev, status: "active" };
@@ -103,7 +103,7 @@ export default function UChat() {
 
     const cleanFriendDisconnect = chatSocket.onFriendDisconnect((data) => {
       if (user?._id != data?._id) {
-        updateFriend(data?._id, { status: "offline" });
+        updateFriend({ _id: data?._id }, { status: "offline" });
         setActiveChat((prev) => {
           if (prev && prev?._id === data?._id) {
             return { ...prev, status: "offline" };
@@ -121,19 +121,14 @@ export default function UChat() {
   }, [user, updateFriend, setActiveChat]);
 
   useEffect(() => {
-    let cleanMessageRead: any = () => null;
     if (activeChat?._id) {
-      cleanMessageRead = chatSocket.markMessageAsRead(activeChat?._id);
+      chatSocket.markMessageAsRead(activeChat?._id);
     }
-
-    return () => {
-      cleanMessageRead();
-    };
   }, [activeChat]);
 
   useEffect(() => {
     const cleanMessageStatusChanged = chatSocket.onMessageStatusChanged(
-      handleMessageStatusChange
+      handleMessageStatusChange,
     );
 
     return () => {
@@ -145,15 +140,15 @@ export default function UChat() {
     <>
       <section
         className={`${
-          activeChat ? "hidden" : "flex"
-        } md:flex md:col-span-4 lg:col-span-3 flex flex-col gap-2`}
+          activeChat ? "hidden md:hidden" : "flex md:flex"
+        } md:col-span-12 lg:flex lg:col-span-3 flex-col gap-2`}
       >
         <TabList />
       </section>
       <section
         className={`${
-          activeChat ? "flex" : "hidden"
-        }  relative md:col-span-8 lg:col-span-9 md:flex flex-col border-collapse h-[inherit] border rounded-md`}
+          activeChat ? "flex md:flex" : "hidden md:hidden"
+        }  relative lg:flex md:col-span-12 lg:col-span-9 flex-col border-collapse h-[inherit] border rounded-md`}
       >
         <ChatArea />
       </section>

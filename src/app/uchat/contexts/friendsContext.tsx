@@ -5,11 +5,11 @@ import {
   useEffect,
   useState,
 } from "react";
-import { FriendStatus, Username } from "@/types/common";
+import { FriendStatus, RequestStatus, Username } from "@/types/common";
 import { createFriend, getFriends } from "@/api-calls/userRelationsApiCalls";
 
 const FriendContext = createContext<FriendContextProps | null>(null);
-type RequestStatus = "pending" | "accepted" | "blocked" | "member";
+
 export interface Friend {
   _id: string;
   username?: Username;
@@ -21,11 +21,14 @@ export interface Friend {
   createdAt?: Date;
   updatedAt?: Date;
   isVerified?: boolean;
+  userRelationId?: string;
+  requestSentBy: string;
   requestStatus?: RequestStatus;
   lastMessage?: string | null;
   unreadMessages?: number;
 }
 
+type UniqueId = { [key: string]: string };
 interface FriendContextProps {
   friends: Friend[] | null;
   setFriends: (friends: Friend[]) => null | void;
@@ -33,7 +36,7 @@ interface FriendContextProps {
   removeFriend: (id: string) => null | void;
   blockFriend: (id: string) => null | void;
   findFriend: (id: string) => Friend[] | [];
-  updateFriend: (id: string, data: Partial<Friend>) => null | void;
+  updateFriend: (unique: UniqueId, data: Partial<Friend>) => null | void;
 }
 
 export function Provider({ children }: { children: ReactNode }) {
@@ -48,9 +51,10 @@ export function Provider({ children }: { children: ReactNode }) {
     ]);
   };
 
-  const updateFriend = (id: string, data: Partial<Friend>) => {
+  const updateFriend = (unique: UniqueId, data: Partial<Friend>) => {
+    const uniqueKey = Object.keys(unique)[0] as keyof Friend;
     const updatedFriends = friends.map((friend) => {
-      if (friend?._id === id) {
+      if (friend?.[uniqueKey] === unique?.[uniqueKey]) {
         return { ...friend, ...data };
       }
 

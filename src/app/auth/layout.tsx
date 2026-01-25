@@ -9,7 +9,7 @@ export default function AuthLayout({
     <>
       <NavBar signinButton={false} />
 
-      <main className="flex flex-col justify-center items-center min-h-[calc(100vh-56px)] w-max-screen">
+      <main className="flex flex-col justify-center items-center min-h-[calc(100dvh-56px)] w-max-screen">
         {children}
       </main>
     </>

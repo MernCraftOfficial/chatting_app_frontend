@@ -83,7 +83,7 @@ class ChatSocketManager {
         toast("Message Status", {
           description: ack,
         });
-      }
+      },
     );
   }
 
@@ -107,7 +107,7 @@ class ChatSocketManager {
           toast("Message Status", {
             description: ack,
           });
-        }
+        },
       );
 
       if (message?.sender === activeChatId) {
@@ -121,7 +121,7 @@ class ChatSocketManager {
       callBack(
         message?.receiver ?? null,
         message?.messageStatus ?? null,
-        message?.receivedAt ?? new Date().toISOString()
+        message?.receivedAt ?? new Date().toISOString(),
       );
     });
 
@@ -130,7 +130,26 @@ class ChatSocketManager {
 
   markMessageAsRead(sender: string) {
     this.socket.emit("markMessageAsRead", { sender });
-    return () => this.socket.off("markMessageAsRead");
+  }
+
+  friendRequestStatusChange(data: {
+    userRelationId?: string;
+    status: string;
+    entityId: string;
+  }) {
+    this.socket.emit("friendRequestStatusChange", data, (ack: string) => {
+      toast("Request Status", {
+        description: ack,
+      });
+    });
+  }
+
+  onFriendRequestStatusChange(callBack: Function) {
+    this.socket.on("onFriendRequestStatusChange", (data) => {
+      callBack(data);
+    });
+
+    return () => this.socket.off("onFriendRequestStatusChange");
   }
 
   // Optional helpers

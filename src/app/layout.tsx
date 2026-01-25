@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/themeProvider";
 import { QueryProvider, UserProvider } from "@/components/providers";
 import { Toaster } from "@/components/ui/sonner";
+import { FullPageLoader } from "@/components/fullPageLoader";
 
 const inter = Inter({ subsets: ["latin"] });
 export default function RootLayout({
@@ -25,6 +26,7 @@ export default function RootLayout({
               {children}
             </ThemeProvider>
           </UserProvider>
+          <FullPageLoader />
         </QueryProvider>
         <Toaster position="bottom-center" />
       </body>
