@@ -73,7 +73,7 @@ export default function UChat() {
     }
 
     return () => chatSocket.disconnect();
-  }, [user?._id]);
+  }, [user?.auth_token]);
 
   useEffect(() => {
     chatSocket.onPrivateMessageSent(handlePrivateMessageSent);

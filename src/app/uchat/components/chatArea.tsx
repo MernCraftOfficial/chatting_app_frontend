@@ -262,6 +262,21 @@ export function FriendRequestStatus({
   setActiveChat: React.Dispatch<React.SetStateAction<ActiveChat | null>>;
   activeChat: ActiveChat;
 }) {
+  const { updateFriend } = useFriends();
+  useEffect(() => {
+    const cleanerFunction = chatSocket?.onFriendRequestStatusChange(
+      (data: any) => {
+        updateFriend(
+          { userRelationId: data?.userRelationId },
+          { requestStatus: "blocked" },
+        );
+      },
+    );
+    return () => {
+      cleanerFunction();
+    };
+  }, [updateFriend]);
+
   if (activeChat?.requestSentBy == userId) {
     return (
       <section className="w-full h-full flex justify-center items-center flex-col">
@@ -285,7 +300,6 @@ export function FriendRequestStatus({
     );
   }
 
-  const { updateFriend } = useFriends();
   const handleFriendRequestAccept = () => {
     chatSocket.friendRequestStatusChange({
       userRelationId: activeChat?.userRelationId,
@@ -311,20 +325,6 @@ export function FriendRequestStatus({
       return { ...prev, requestStatus: "blocked" };
     });
   };
-
-  useEffect(() => {
-    const cleanerFunction = chatSocket?.onFriendRequestStatusChange(
-      (data: any) => {
-        updateFriend(
-          { userRelationId: data?.userRelationId },
-          { requestStatus: "blocked" },
-        );
-      },
-    );
-    return () => {
-      cleanerFunction();
-    };
-  }, []);
 
   return (
     <section className="w-full h-full flex justify-center items-center flex-col gap-20">
