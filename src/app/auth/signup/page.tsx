@@ -20,6 +20,7 @@ import { EyeButton, Loader } from "@/components/common";
 import { useQuery } from "@/contexts/queryContext";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import env from "@/lib/env";
 
 export default function Signup() {
   const [email, setEmail] = useState("");
@@ -65,11 +66,15 @@ export default function Signup() {
     }
 
     const response = await call(() =>
-      userSignup({ username, email, password })
+      userSignup({ username, email, password }),
     );
 
     if (response.success) {
-      router.replace("verify-account");
+      if (env.BYPASS_VERIFICATION) {
+        router.replace("/dashboard");
+      } else {
+        router.replace("verify-account");
+      }
     }
   };
 

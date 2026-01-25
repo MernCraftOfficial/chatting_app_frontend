@@ -9,6 +9,7 @@ const env = {
   APP_ENV: process.env.NEXT_PUBLIC_APP_ENV ?? "",
   FALLBACK_IMAGE: process.env.NEXT_FALLBACK_IMAGE ?? "",
   COOKIE_KEYS: JSON.parse(process.env.NEXT_PUBLIC_COOKIE_KEYS ?? ""),
+  BYPASS_VERIFICATION: process.env.NEXT_BYPASS_VERIFICATION,
 };
 
 export default env;
