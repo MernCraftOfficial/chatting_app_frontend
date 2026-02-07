@@ -2,10 +2,9 @@ version: "3.9"
 
 services:
   frontend:
-    build:
-      context: ./chatting-frontend
-      dockerfile: Dockerfile
+    image: ghcr.io/mohitmtnr/uchat-frontend:latest
     container_name: uchat-frontend
+    env_file: -./chatting-frontend/.env
     ports:
       - "3000:3000"
     depends_on:
