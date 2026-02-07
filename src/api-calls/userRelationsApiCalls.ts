@@ -1,6 +1,6 @@
 import { customFetch, fetchProps } from "@/helpers/customFetch";
 import env from "@/lib/env";
-import { Response } from "@/types/common";
+import { RelationType, RequestStatus, Response } from "@/types/common";
 
 export async function getFriends() {
   const params = {
@@ -14,8 +14,8 @@ export async function getFriends() {
   return response;
 }
 
-export async function createFriend(entityId: string) {
-  const body = { entityId, relationType: "friend" };
+export async function createFriendRequest(participantB: string) {
+  const body = { participantB, relationType: "friend" };
   const params = {
     path: `${env.CHAT_ROUTE}/userRelations`,
     options: {
@@ -28,5 +28,42 @@ export async function createFriend(entityId: string) {
   return response;
 }
 
-const defaultExport = { getFriends, createFriend };
+export async function rejectRequest(relation: {
+  relationId?: string;
+  relationType?: RelationType;
+}) {
+  const params = {
+    path: `${env.CHAT_ROUTE}/userRelations/block`,
+    options: {
+      method: "PATCH" as const,
+      body: relation,
+    },
+  };
+
+  const response: Response = await customFetch(params);
+  return response;
+}
+
+export async function acceptRequest(relation: {
+  relationId?: string;
+  relationType?: RelationType;
+}) {
+  const params = {
+    path: `${env.CHAT_ROUTE}/userRelations/accept`,
+    options: {
+      method: "PATCH" as const,
+      body: relation,
+    },
+  };
+
+  const response: Response = await customFetch(params);
+  return response;
+}
+
+const defaultExport = {
+  getFriends,
+  createFriendRequest,
+  rejectRequest,
+  acceptRequest,
+};
 export default defaultExport;

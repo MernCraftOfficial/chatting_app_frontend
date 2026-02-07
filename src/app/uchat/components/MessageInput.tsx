@@ -10,11 +10,14 @@ import { TextAreaInput } from "./textAreaInput";
 import { chatSocket } from "@/lib/socket.io";
 import { useUser } from "@/contexts/userContext";
 import { toast } from "sonner";
-import { Attachment } from "../contexts/messagesContext";
+import { Attachment, Message } from "../contexts/messagesContext";
 import { DisplayImageVideoFileAudio } from "./chatArea";
+import messageApi from "@/api-calls/messageApiCalls";
+import { useQuery } from "@/contexts/queryContext";
 
 export default function MessageInput() {
   const { activeChat } = useActiveChat();
+  const { call, loading } = useQuery();
   const { user } = useUser();
   const [sendMessage, setSendMessage] = useState(false);
   const [textAreaValue, setTextAreaValue] = useState<string>("");
@@ -22,7 +25,17 @@ export default function MessageInput() {
   const [recording, setRecording] = useState<boolean>(false);
   const handleFormSumbit = (e?: React.FormEvent) => {
     if (user?._id && activeChat?._id && textAreaValue) {
-      chatSocket.sendPrivateMessage(activeChat?._id, textAreaValue);
+      const message: Partial<Message> = {
+        content: textAreaValue,
+        receiver: activeChat?._id,
+        messageType: "text",
+        createdAt: new Date().toISOString(),
+      };
+      if (loading) {
+        toast("Message", { description: "Sending message..." });
+      }
+
+      call(() => messageApi?.createMessageForReceiver(message));
     }
     e?.preventDefault();
     reset();
@@ -36,7 +49,9 @@ export default function MessageInput() {
   };
 
   return (
-    <section className="w-full flex flex-col justify-center items-center">
+    <section
+      className={`w-full flex flex-col justify-center items-center ${loading ? "opacity-50" : ""}`}
+    >
       {recording && <AudioPlayer />}
       {!recording && attachment !== null ? (
         <div className="flex justify-start items-center ml-10 w-full cursor-pointer">

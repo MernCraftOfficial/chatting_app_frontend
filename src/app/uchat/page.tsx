@@ -6,6 +6,7 @@ import { useUser } from "@/contexts/userContext";
 import { chatSocket } from "@/lib/socket.io";
 import { useCallback, useEffect, useRef } from "react";
 import { useFriends } from "./contexts/friendsContext";
+import messageApi from "@/api-calls/messageApiCalls";
 import { getUserById } from "@/api-calls/userApiCalls";
 import {
   Message,
@@ -19,33 +20,12 @@ export default function UChat() {
   const { user } = useUser();
   const { addFriend, findFriend, updateFriend } = useFriends();
   const { addMessage, updateMessageStatus } = useMessages();
-  const handlePrivateMessageSent = useCallback(
-    async (message: Message) => {
-      //user sent message
-      const friendExist = findFriend(message?.receiver);
-      if (friendExist?.length === 0) {
-        const response = await getUserById(message?.receiver);
-        if (response.success) {
-          addFriend(response.data);
-        }
-      }
-      addMessage(message?.receiver, message);
-    },
-    [addFriend, addMessage, findFriend],
-  );
 
-  const handlePrivateMessageReceived = useCallback(
+  const handlePrivateMessage = useCallback(
     async (message: Message) => {
-      //user received message
-      const friendExist = findFriend(message?.sender);
-      if (friendExist?.length === 0) {
-        const response = await getUserById(message?.sender);
-        if (response.success) {
-          addFriend(response.data);
-        }
-      }
-
-      addMessage(message?.sender, message);
+      const friendId =
+        message?.sender == user?._id ? message?.receiver : message?.sender;
+      addMessage(friendId, message);
     },
     [addFriend, addMessage, findFriend],
   );
@@ -76,16 +56,12 @@ export default function UChat() {
   }, [user?.auth_token]);
 
   useEffect(() => {
-    chatSocket.onPrivateMessageSent(handlePrivateMessageSent);
-    chatSocket.onPrivateMessageReceived(
-      handlePrivateMessageReceived,
-      activeChat?._id ?? "",
-    );
+    chatSocket.onPrivateMessage(handlePrivateMessage, activeChat?._id ?? "");
 
     return () => {
       chatSocket.offPrivateChat();
     };
-  }, [handlePrivateMessageReceived, handlePrivateMessageSent, activeChat]);
+  }, [handlePrivateMessage, activeChat]);
 
   useEffect(() => {
     const cleanFriendConnect = chatSocket.onFriendConnect((data) => {
@@ -122,7 +98,7 @@ export default function UChat() {
 
   useEffect(() => {
     if (activeChat?._id) {
-      chatSocket.markMessageAsRead(activeChat?._id);
+      messageApi.markMessagesRead(activeChat?._id);
     }
   }, [activeChat]);
 

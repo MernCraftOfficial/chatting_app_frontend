@@ -22,7 +22,7 @@ export interface Attachment {
 }
 
 export type MessageType = "text" | "image" | "video" | "file" | "audio";
-export type MessageStatus = "pending" | "sent" | "received" | "read";
+export type MessageStatus = "pending" | "sent" | "delivered" | "read";
 export interface Message {
   _id: string;
   content: string;
@@ -47,12 +47,12 @@ interface MessageContextProps {
   addNewFriendMessage: (userId: string, messages: Message[]) => void;
   updateMessage: (
     userId: string,
-    message: Partial<Message> & { _id: string }
+    message: Partial<Message> & { _id: string },
   ) => void;
   updateMessageStatus: (
     userId: string,
     messageStatus: MessageStatus,
-    receivedAt?: string
+    receivedAt?: string,
   ) => void;
   deleteMessage: (user_id: string, message_id: string) => void;
   deleteAllMessages: (user_id: string) => void;
@@ -79,7 +79,7 @@ export function Provider({ children }: { children: ReactNode }) {
 
   const updateMessage = (
     userId: string,
-    message: Partial<Message> & { _id: string }
+    message: Partial<Message> & { _id: string },
   ) => {
     setMessages((prev) => {
       const updatedMessage = prev?.[userId]?.map((msg) => {
@@ -96,7 +96,7 @@ export function Provider({ children }: { children: ReactNode }) {
   const updateMessageStatus = (
     userId: string,
     messageStatus: MessageStatus,
-    receivedAt?: string
+    receivedAt?: string,
   ) => {
     setMessages((prev) => {
       if (prev?.[userId]) {

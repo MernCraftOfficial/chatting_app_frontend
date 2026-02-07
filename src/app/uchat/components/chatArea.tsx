@@ -34,6 +34,8 @@ import { Audio } from "@/components/ui/audio";
 import { Button } from "@/components/ui/button";
 import { chatSocket } from "@/lib/socket.io";
 import { useFriends } from "../contexts/friendsContext";
+import userRelationApi from "@/api-calls/userRelationsApiCalls";
+import { useQuery } from "@/contexts/queryContext";
 
 export function ChatArea() {
   const { activeChat, setActiveChat } = useActiveChat();
@@ -77,12 +79,10 @@ export function ChatArea() {
                     >
                       <section className="message-section">
                         <div className="message-body py-2 px-3 block text-center text-xs">
-                          <div className="cursor-pointer">
-                            <DisplayImageVideoFileAudio
-                              messageType={message?.messageType}
-                              media={message?.media}
-                            />
-                          </div>
+                          <DisplayImageVideoFileAudio
+                            messageType={message?.messageType}
+                            media={message?.media}
+                          />
                           <span className="md:text-md lg:text-lg xl:text-xl">
                             {message.content}
                           </span>
@@ -129,7 +129,7 @@ const DisplayMessageStatus = ({
         <ClockArrowUp className="opacity-50" size={18} />
       )}
       {messageStatus == "sent" && <Check className="opacity-50" size={18} />}
-      {messageStatus == "received" && (
+      {messageStatus == "delivered" && (
         <CheckCheck className="opacity-50" size={18} />
       )}
       {messageStatus == "read" && (
@@ -198,49 +198,59 @@ export function DisplayImageVideoFileAudio({
   }, [media]);
 
   if (messageType === "file") {
-    <File
-      href={src}
-      onClick={(e) => requestFullScreen(e.currentTarget)}
-      download
-    />;
+    return (
+      <div className="cursor-pointer">
+        <File
+          href={src}
+          onClick={(e) => requestFullScreen(e.currentTarget)}
+          download
+        />
+      </div>
+    );
   }
 
   if (messageType === "audio") {
     return (
-      <Audio
-        src={src}
-        onClick={(e) => requestFullScreen(e.currentTarget)}
-        controls
-      />
+      <div className="cursor-pointer">
+        <Audio
+          src={src}
+          onClick={(e) => requestFullScreen(e.currentTarget)}
+          controls
+        />
+      </div>
     );
   }
 
   if (messageType === "video") {
     return (
-      <VideoPlayer
-        src={src}
-        onError={() => {
-          setSrc(env.FALLBACK_IMAGE);
-        }}
-        onClick={(e) => requestFullScreen(e.currentTarget)}
-        controls
-      />
+      <div className="cursor-pointer">
+        <VideoPlayer
+          src={src}
+          onError={() => {
+            setSrc(env.FALLBACK_IMAGE);
+          }}
+          onClick={(e) => requestFullScreen(e.currentTarget)}
+          controls
+        />
+      </div>
     );
   }
 
   if (messageType === "image") {
     return (
-      <Image
-        src={src}
-        alt="image"
-        width="100"
-        height="100"
-        className="object-contain"
-        onError={() => {
-          setSrc(env.FALLBACK_IMAGE);
-        }}
-        onClick={(e) => requestFullScreen(e.currentTarget)}
-      />
+      <div className="cursor-pointer">
+        <Image
+          src={src}
+          alt="image"
+          width="100"
+          height="100"
+          className="object-contain"
+          onError={() => {
+            setSrc(env.FALLBACK_IMAGE);
+          }}
+          onClick={(e) => requestFullScreen(e.currentTarget)}
+        />
+      </div>
     );
   }
 
@@ -262,22 +272,9 @@ export function FriendRequestStatus({
   setActiveChat: React.Dispatch<React.SetStateAction<ActiveChat | null>>;
   activeChat: ActiveChat;
 }) {
-  const { updateFriend } = useFriends();
-  useEffect(() => {
-    const cleanerFunction = chatSocket?.onFriendRequestStatusChange(
-      (data: any) => {
-        updateFriend(
-          { userRelationId: data?.userRelationId },
-          { requestStatus: "blocked" },
-        );
-      },
-    );
-    return () => {
-      cleanerFunction();
-    };
-  }, [updateFriend]);
+  const { mandatoryCall, fullPageLoading } = useQuery();
 
-  if (activeChat?.requestSentBy == userId) {
+  if (activeChat?.requestedBy == userId) {
     return (
       <section className="w-full h-full flex justify-center items-center flex-col">
         {activeChat?.requestStatus == "pending" ? (
@@ -300,30 +297,20 @@ export function FriendRequestStatus({
     );
   }
 
-  const handleFriendRequestAccept = () => {
-    chatSocket.friendRequestStatusChange({
-      userRelationId: activeChat?.userRelationId,
-      entityId: activeChat?._id,
-      status: "accepted",
-    });
-    updateFriend({ _id: activeChat?._id }, { requestStatus: "accepted" });
-    setActiveChat((prev) => {
-      if (!prev) return prev;
-      return { ...prev, requestStatus: "accepted" };
-    });
+  const handleFriendRequestAccept = async () => {
+    if (!fullPageLoading) {
+      mandatoryCall(() =>
+        userRelationApi.acceptRequest({ relationId: activeChat?.relationId }),
+      );
+    }
   };
 
   const handleFriendRequestReject = () => {
-    chatSocket.friendRequestStatusChange({
-      userRelationId: activeChat?.userRelationId,
-      entityId: activeChat?._id,
-      status: "blocked",
-    });
-    updateFriend({ _id: activeChat?._id }, { requestStatus: "blocked" });
-    setActiveChat((prev) => {
-      if (!prev) return prev;
-      return { ...prev, requestStatus: "blocked" };
-    });
+    if (!fullPageLoading) {
+      mandatoryCall(() =>
+        userRelationApi.rejectRequest({ relationId: activeChat?.relationId }),
+      );
+    }
   };
 
   return (

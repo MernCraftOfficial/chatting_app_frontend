@@ -2,7 +2,7 @@ import { Input } from "../../../components/ui/input";
 import { Friend, useFriends } from "@/app/uchat/contexts/friendsContext";
 import { Group, useGroups } from "@/app/uchat/contexts/groupsContext";
 import { useSearch } from "@/app/uchat/contexts/searchContext";
-import { EllipsisVertical, UserPlus } from "lucide-react";
+import { EllipsisVertical, UserPlus, UserRoundPlus } from "lucide-react";
 import { Button } from "../../../components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -76,7 +76,7 @@ export function SearchInput({ activeTab }: { activeTab: string }) {
     <div className="relative my-2">
       <Input
         type="text"
-        placeholder={`search ${activeTab}`}
+        placeholder={`Search ${activeTab} in your list`}
         className="pr-12"
         onChange={(e) => handleSearch(e.target.value)}
       />
@@ -86,17 +86,16 @@ export function SearchInput({ activeTab }: { activeTab: string }) {
 }
 
 function ApiSearch({ activeTab }: { activeTab: String }) {
-  const { loading, call } = useQuery();
   const [apiSearch, setApiSearch] = useState([]);
   const { addFriend, friends } = useFriends();
   const handleApiSearch = debounce(async (e: any) => {
     const searchValue = e?.target?.value;
-    if (loading || !searchValue) {
+    if (!searchValue) {
       return false;
     }
 
     const query = `search=${searchValue}&searchBy=email`;
-    const response = await call(() => getUserBySearchValue(query));
+    const response = await getUserBySearchValue(query);
     if (response?.success) {
       if (friends) {
         response.data = response?.data?.filter((friend: Friend) => {
@@ -147,10 +146,18 @@ function ApiSearch({ activeTab }: { activeTab: String }) {
               <div
                 key={friend._id}
                 id="newFriend"
-                onClick={() => handleNewFriend(friend)}
+                className="flex justify-between items-center w-full"
               >
+                <FriendBlock friend={friend} search={true} />
                 <DialogClose>
-                  <FriendBlock friend={friend} />
+                  <Button
+                    onClick={() => handleNewFriend(friend)}
+                    variant="ghost"
+                    title="Send friend request"
+                    className="group hover:bg-transparent"
+                  >
+                    <UserRoundPlus className="opacity-50 group-hover:opacity-100" />
+                  </Button>
                 </DialogClose>
               </div>
             ))}

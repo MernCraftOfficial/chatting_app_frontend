@@ -1,3 +1,4 @@
+import { Message } from "@/app/uchat/contexts/messagesContext";
 import { customFetch, fetchProps } from "@/helpers/customFetch";
 import env from "@/lib/env";
 import { Response } from "@/types/common";
@@ -14,5 +15,49 @@ export async function getMessagesByReceiverId(receiver: string) {
   return response;
 }
 
-const defaultExport = { getMessagesByReceiverId };
+export async function createMessageForReceiver(message: Partial<Message>) {
+  const params = {
+    path: `${env.CHAT_ROUTE}/message/${message?.receiver}`,
+    options: {
+      method: "POST" as const,
+      body: message,
+    },
+  };
+
+  const response: Response = await customFetch(params);
+  return response;
+}
+
+export async function markMessagesDelivered() {
+  const params = {
+    path: `${env.CHAT_ROUTE}/messages/delivered`,
+    options: {
+      method: "PATCH" as const,
+      body: { receivedAt: new Date().toISOString() },
+    },
+  };
+
+  const response: Response = await customFetch(params);
+  return response;
+}
+
+export async function markMessagesRead(sender: string) {
+  const params = {
+    path: `${env.CHAT_ROUTE}/messages/read`,
+    options: {
+      method: "PATCH" as const,
+      body: { sender },
+    },
+  };
+
+  const response: Response = await customFetch(params);
+  return response;
+}
+
+const defaultExport = {
+  getMessagesByReceiverId,
+  createMessageForReceiver,
+  markMessagesDelivered,
+  markMessagesRead,
+};
 export default defaultExport;

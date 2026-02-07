@@ -6,7 +6,9 @@ import {
   useState,
 } from "react";
 import { FriendStatus, RequestStatus, Username } from "@/types/common";
-import { createFriend, getFriends } from "@/api-calls/userRelationsApiCalls";
+import userRelationApi from "@/api-calls/userRelationsApiCalls";
+import { useUser } from "@/contexts/userContext";
+import { toast } from "sonner";
 
 const FriendContext = createContext<FriendContextProps | null>(null);
 
@@ -21,8 +23,8 @@ export interface Friend {
   createdAt?: Date;
   updatedAt?: Date;
   isVerified?: boolean;
-  userRelationId?: string;
-  requestSentBy: string;
+  relationId?: string;
+  requestedBy?: string;
   requestStatus?: RequestStatus;
   lastMessage?: string | null;
   unreadMessages?: number;
@@ -41,14 +43,28 @@ interface FriendContextProps {
 
 export function Provider({ children }: { children: ReactNode }) {
   const [friends, setFriends] = useState<Friend[] | []>([]);
+  const { user } = useUser();
   const addFriend = (friend: Friend) => {
     (async () => {
-      await createFriend(friend?._id);
+      const response = await userRelationApi.createFriendRequest(friend?._id);
+      if (response.success) {
+        setFriends((prev) => [
+          ...(prev ?? []),
+          {
+            ...friend,
+            requestStatus: response?.data?.status,
+            requestedBy: user?._id,
+            relationId: response?.data?._id,
+          },
+        ]);
+
+        if (user?._id != friend?._id) {
+          toast("Friend Request", {
+            description: "Friend request successfully sent!",
+          });
+        }
+      }
     })();
-    setFriends((prev) => [
-      ...(prev ?? []),
-      { ...friend, requestStatus: "pending" },
-    ]);
   };
 
   const updateFriend = (unique: UniqueId, data: Partial<Friend>) => {
@@ -84,7 +100,7 @@ export function Provider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     (async () => {
-      const response = await getFriends();
+      const response = await userRelationApi.getFriends();
 
       if (response.success) {
         setFriends(response?.data);

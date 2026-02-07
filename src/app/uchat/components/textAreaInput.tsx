@@ -79,7 +79,7 @@ export function TextAreaInput({
       <Textarea
         placeholder="Type Your Message Here..."
         className={cn(
-          "rounded-full min-h-10 max-h-20 resize-y pl-10 overflow-hidden"
+          "rounded-full min-h-10 max-h-20 resize-y pl-10 overflow-hidden md:text-md lg:text-lg xl:text-xl",
         )}
         value={textAreaValue}
         onChange={handleTextAreaChange}

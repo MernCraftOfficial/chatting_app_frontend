@@ -17,9 +17,9 @@ export interface ActiveChat {
   email?: string;
   title?: string;
   description?: string;
-  userRelationId?: string;
+  relationId?: string;
   requestStatus?: RequestStatus;
-  requestSentBy?: string;
+  requestedBy?: string;
   isGroup: boolean;
   status?: FriendStatus;
   members?: Array<string>;

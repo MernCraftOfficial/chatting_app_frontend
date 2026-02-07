@@ -30,10 +30,38 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useUser } from "@/contexts/userContext";
+import { chatSocket } from "@/lib/socket.io";
 
 export function FriendsList() {
   const { search } = useSearch();
-  const { friends } = useFriends();
+  const { friends, updateFriend, findFriend, addFriend } = useFriends();
+  const { activeChat, setActiveChat } = useActiveChat();
+  React.useEffect(() => {
+    const cleanerFunction = chatSocket?.onFriendRequest((data: any) => {
+      const friend = findFriend(data?._id);
+
+      console.log(friend, data);
+      if (friend.length == 0) {
+        addFriend(data);
+      } else {
+        updateFriend(
+          { relationId: data?.relationId },
+          { requestStatus: data?.status },
+        );
+      }
+
+      if (data?.relationId == activeChat?.relationId) {
+        setActiveChat((prev) => {
+          if (!prev) return prev;
+
+          return { ...prev, requestStatus: data?.status };
+        });
+      }
+    });
+    return () => {
+      cleanerFunction();
+    };
+  }, [updateFriend, findFriend, addFriend]);
 
   let friendList = search?.searchedUser;
 
@@ -58,15 +86,21 @@ export function FriendsList() {
   );
 }
 
-export function FriendBlock({ friend }: { friend: Friend }) {
+export function FriendBlock({
+  friend,
+  search,
+}: {
+  friend: Friend;
+  search?: boolean;
+}) {
   const { activeChat, setActiveChat } = useActiveChat();
   const activeFriend: ActiveChat = {
     _id: friend?._id,
     username: friend?.username,
     email: friend?.email,
     requestStatus: friend?.requestStatus,
-    userRelationId: friend?.userRelationId,
-    requestSentBy: friend?.requestSentBy,
+    relationId: friend?.relationId,
+    requestedBy: friend?.requestedBy,
     isGroup: false,
     status: friend?.status,
     profilePictureUrl: friend?.profilePictureUrl,
@@ -86,8 +120,8 @@ export function FriendBlock({ friend }: { friend: Friend }) {
       id={`member_${friend._id}`}
     >
       <div
-        className="flex justify-start gap-2 items-center"
-        onClick={() => setActiveChat(activeFriend)}
+        className="flex justify-start gap-2 items-center w-full"
+        onClick={!search ? () => setActiveChat(activeFriend) : () => null}
       >
         <FriendAvatar
           username={friend?.username}
@@ -96,13 +130,18 @@ export function FriendBlock({ friend }: { friend: Friend }) {
           email={friend?.email}
         />
       </div>
-      {friend?.unreadMessages ? (
-        <Badge className="">{friend?.unreadMessages}</Badge>
-      ) : (
-        ""
-      )}
 
-      {friend?.requestStatus == "accepted" && <MoreOptions />}
+      {!search && (
+        <>
+          {friend?.unreadMessages ? (
+            <Badge className="">{friend?.unreadMessages}</Badge>
+          ) : (
+            ""
+          )}
+
+          {friend?.requestStatus == "accepted" && <MoreOptions />}
+        </>
+      )}
     </div>
   );
 }
