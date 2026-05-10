@@ -1,4 +1,5 @@
 import {
+  act,
   createContext,
   Dispatch,
   ReactNode,
@@ -17,7 +18,7 @@ export interface ActiveChat {
   email?: string;
   title?: string;
   description?: string;
-  relationId?: string;
+  unreadMessages?: number;
   requestStatus?: RequestStatus;
   requestedBy?: string;
   isGroup: boolean;
@@ -44,19 +45,20 @@ export function Provider({ children }: { children: ReactNode }) {
     DEFAULT_ACTIVE_CHAT,
   );
 
-  const { messages, addNewFriendMessage } = useMessages();
+  const { addNewFriendMessage, messageHistory, updateMessageHistory } =
+    useMessages();
   useEffect(() => {
-    if (activeChat?._id && !messages?.[activeChat?._id]) {
+    if (activeChat?._id && !messageHistory?.[activeChat?._id]) {
       (async () => {
         const response = await getMessagesByReceiverId(activeChat?._id);
         if (response?.success) {
           response?.data?.reverse();
           addNewFriendMessage(activeChat?._id, response?.data);
-          return;
+          updateMessageHistory(activeChat?._id);
         }
       })();
     }
-  }, [activeChat, addNewFriendMessage, messages]);
+  }, [activeChat, addNewFriendMessage, messageHistory, updateMessageHistory]);
   return (
     <ActiveChatContext.Provider value={{ activeChat, setActiveChat }}>
       {children}

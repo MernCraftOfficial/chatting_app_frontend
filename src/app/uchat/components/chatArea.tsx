@@ -23,7 +23,7 @@ import {
 } from "@/app/uchat/contexts/messagesContext";
 
 import { useUser } from "@/contexts/userContext";
-import DateTime from "@/components/DateTime";
+import DateTime from "@/components/dateTime";
 import MessageInput from "./MessageInput";
 import MenuBar from "./MenuBar";
 import Image from "next/image";
@@ -34,11 +34,13 @@ import { Audio } from "@/components/ui/audio";
 import { Button } from "@/components/ui/button";
 import { chatSocket } from "@/lib/socket.io";
 import { useFriends } from "../contexts/friendsContext";
+import messageApi from "@/api-calls/messageApiCalls";
 import userRelationApi from "@/api-calls/userRelationsApiCalls";
 import { useQuery } from "@/contexts/queryContext";
 
 export function ChatArea() {
   const { activeChat, setActiveChat } = useActiveChat();
+  const { friends } = useFriends();
   const { messages } = useMessages();
   const { user } = useUser();
   const bottomRef = useRef<HTMLDivElement | null>(null);
@@ -49,6 +51,12 @@ export function ChatArea() {
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [activeMessages]);
+
+  useEffect(() => {
+    if (activeChat?._id && activeChat?.unreadMessages) {
+      messageApi.markMessagesRead(activeChat?._id);
+    }
+  }, [activeChat]);
 
   if (!activeChat) {
     return <NoActiveChat />;
@@ -129,7 +137,7 @@ const DisplayMessageStatus = ({
         <ClockArrowUp className="opacity-50" size={18} />
       )}
       {messageStatus == "sent" && <Check className="opacity-50" size={18} />}
-      {messageStatus == "delivered" && (
+      {messageStatus == "received" && (
         <CheckCheck className="opacity-50" size={18} />
       )}
       {messageStatus == "read" && (
@@ -300,7 +308,7 @@ export function FriendRequestStatus({
   const handleFriendRequestAccept = async () => {
     if (!fullPageLoading) {
       mandatoryCall(() =>
-        userRelationApi.acceptRequest({ relationId: activeChat?.relationId }),
+        userRelationApi.acceptRequest({ participantId: activeChat?._id }),
       );
     }
   };
@@ -308,7 +316,7 @@ export function FriendRequestStatus({
   const handleFriendRequestReject = () => {
     if (!fullPageLoading) {
       mandatoryCall(() =>
-        userRelationApi.rejectRequest({ relationId: activeChat?.relationId }),
+        userRelationApi.rejectRequest({ participantId: activeChat?._id }),
       );
     }
   };

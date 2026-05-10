@@ -9,6 +9,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { FriendBlock } from "./friends";
 import { ChangeEventHandler, useState } from "react";
 import { useQuery } from "@/contexts/queryContext";
+import userRelationApi from "@/api-calls/userRelationsApiCalls";
 import { getUserBySearchValue } from "@/api-calls/userApiCalls";
 import { DialogClose } from "@radix-ui/react-dialog";
 import { debounce } from "@/helpers/commonHelper";
@@ -110,12 +111,16 @@ function ApiSearch({ activeTab }: { activeTab: String }) {
   });
 
   const handleNewFriend = (friend: Friend) => {
-    addFriend(friend);
-    const newApiSearch = apiSearch?.filter((f: Friend) => {
-      return f._id !== friend._id;
-    });
-
-    setApiSearch(newApiSearch);
+    (async () => {
+      const response = await userRelationApi.createFriendRequest(friend?._id);
+      if (response?.success) {
+        addFriend(friend);
+        const newApiSearch = apiSearch?.filter((f: Friend) => {
+          return f._id !== friend._id;
+        });
+        setApiSearch(newApiSearch);
+      }
+    })();
   };
 
   return (

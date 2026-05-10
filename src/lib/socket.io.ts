@@ -37,14 +37,14 @@ class ChatSocketManager {
     socket.connect();
 
     socket.on("connect", () => {
-      messageApi.markMessagesDelivered();
+      messageApi.markMessagesDelivered(true);
       toast("Socket Connection", {
         description: "You are successfully connected!",
       });
     });
 
     socket.on("reconnect", () => {
-      messageApi.markMessagesDelivered();
+      messageApi.markMessagesDelivered(true);
       toast("Socket Connection", {
         description: "You are successfully re-connected!",
       });

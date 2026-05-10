@@ -1,6 +1,7 @@
 import {
   createContext,
   ReactNode,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -8,7 +9,6 @@ import {
 import { FriendStatus, RequestStatus, Username } from "@/types/common";
 import userRelationApi from "@/api-calls/userRelationsApiCalls";
 import { useUser } from "@/contexts/userContext";
-import { toast } from "sonner";
 
 const FriendContext = createContext<FriendContextProps | null>(null);
 
@@ -23,7 +23,6 @@ export interface Friend {
   createdAt?: Date;
   updatedAt?: Date;
   isVerified?: boolean;
-  relationId?: string;
   requestedBy?: string;
   requestStatus?: RequestStatus;
   lastMessage?: string | null;
@@ -37,7 +36,7 @@ interface FriendContextProps {
   addFriend: (friend: Friend) => null | void;
   removeFriend: (id: string) => null | void;
   blockFriend: (id: string) => null | void;
-  findFriend: (id: string) => Friend[] | [];
+  findFriend: (id: string) => boolean;
   updateFriend: (unique: UniqueId, data: Partial<Friend>) => null | void;
 }
 
@@ -45,45 +44,48 @@ export function Provider({ children }: { children: ReactNode }) {
   const [friends, setFriends] = useState<Friend[] | []>([]);
   const { user } = useUser();
   const addFriend = (friend: Friend) => {
-    (async () => {
-      const response = await userRelationApi.createFriendRequest(friend?._id);
-      if (response.success) {
-        setFriends((prev) => [
-          ...(prev ?? []),
-          {
-            ...friend,
-            requestStatus: response?.data?.status,
-            requestedBy: user?._id,
-            relationId: response?.data?._id,
-          },
-        ]);
+    setFriends((prev) => {
+      const friendExist = prev?.some((fr) => friend._id === fr._id) ?? false;
 
-        if (user?._id != friend?._id) {
-          toast("Friend Request", {
-            description: "Friend request successfully sent!",
-          });
-        }
+      if (!friendExist) {
+        return [...prev, friend];
       }
-    })();
+
+      const updatedFriends = prev?.map((fr) => {
+        if (fr._id == friend?._id) {
+          return { ...fr, ...friend };
+        }
+
+        return fr;
+      });
+
+      return updatedFriends;
+    });
   };
 
   const updateFriend = (unique: UniqueId, data: Partial<Friend>) => {
     const uniqueKey = Object.keys(unique)[0] as keyof Friend;
-    const updatedFriends = friends.map((friend) => {
-      if (friend?.[uniqueKey] === unique?.[uniqueKey]) {
-        return { ...friend, ...data };
-      }
+    setFriends((prev) => {
+      return prev?.map((friend) => {
+        if (friend?.[uniqueKey] === unique?.[uniqueKey]) {
+          return { ...friend, ...data };
+        }
 
-      return friend;
+        return friend;
+      });
     });
-
-    setFriends(updatedFriends);
   };
 
-  const findFriend = (id: string) => {
-    const friendExist = friends?.filter((friend) => friend._id === id);
-    return friendExist ?? [];
-  };
+  const findFriend = useCallback(
+    (id: string) => {
+      return friends?.some((friend) => friend._id === id) ?? false;
+    },
+    [friends],
+  );
+
+  useEffect(() => {
+    console.log("Friend changed", friends);
+  }, [friends]);
 
   const removeFriend = (id: string) => {
     const friendList = friends?.filter(function (friend) {

@@ -1,4 +1,4 @@
-import { Message } from "@/app/uchat/contexts/messagesContext";
+import { Message, MessageStatus } from "@/app/uchat/contexts/messagesContext";
 import { customFetch, fetchProps } from "@/helpers/customFetch";
 import env from "@/lib/env";
 import { Response } from "@/types/common";
@@ -28,17 +28,28 @@ export async function createMessageForReceiver(message: Partial<Message>) {
   return response;
 }
 
-export async function markMessagesDelivered() {
+export async function markMessagesDelivered(
+  checkCountBeforeMarkingDelivered = false,
+) {
   const params = {
-    path: `${env.CHAT_ROUTE}/messages/delivered`,
+    path: `${env.CHAT_ROUTE}/messages/received`,
     options: {
       method: "PATCH" as const,
       body: { receivedAt: new Date().toISOString() },
     },
   };
 
-  const response: Response = await customFetch(params);
-  return response;
+  if (checkCountBeforeMarkingDelivered) {
+    const countResponse = await getUndeliveredMessageCount("sent");
+    if (countResponse?.success && countResponse?.data?.messageCount !== false) {
+      checkCountBeforeMarkingDelivered = false;
+    }
+  }
+
+  if (checkCountBeforeMarkingDelivered == false) {
+    const response: Response = await customFetch(params);
+    return response;
+  }
 }
 
 export async function markMessagesRead(sender: string) {
@@ -47,6 +58,18 @@ export async function markMessagesRead(sender: string) {
     options: {
       method: "PATCH" as const,
       body: { sender },
+    },
+  };
+
+  const response: Response = await customFetch(params);
+  return response;
+}
+
+export async function getUndeliveredMessageCount(messageStatus: MessageStatus) {
+  const params = {
+    path: `${env.CHAT_ROUTE}/messages/${messageStatus}/count`,
+    options: {
+      method: "GET" as const,
     },
   };
 

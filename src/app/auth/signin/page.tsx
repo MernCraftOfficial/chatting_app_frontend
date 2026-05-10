@@ -20,7 +20,7 @@ import { useQuery } from "@/contexts/queryContext";
 import { useUser } from "@/contexts/userContext";
 
 export default function Signin() {
-  const { loading, call } = useQuery();
+  const { fullPageLoading, mandatoryCall } = useQuery();
   const { setUser } = useUser();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,11 +30,11 @@ export default function Signin() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (loading) {
+    if (fullPageLoading) {
       return false;
     }
 
-    const response = await call(() => userSignin({ email, password }));
+    const response = await mandatoryCall(() => userSignin({ email, password }));
     if (response?.success) {
       setUser(response.data);
       router.replace("/dashboard");
@@ -45,7 +45,6 @@ export default function Signin() {
 
   return (
     <>
-      {loading && <BackDrop />}
       <div className="flex flex-col h-[inherit] items-center justify-center p-4 ">
         <Card className="w-full md:min-w-[425px]">
           <CardHeader>
@@ -96,7 +95,7 @@ export default function Signin() {
                 </div>
               </div>
               <Button type="submit" className="w-full">
-                {loading ? <Loader /> : "Sign in"}
+                {fullPageLoading ? <Loader /> : "Sign in"}
               </Button>
 
               <div className="text-center text-sm text-gray-600">

@@ -28,15 +28,15 @@ export async function createFriendRequest(participantB: string) {
   return response;
 }
 
-export async function rejectRequest(relation: {
-  relationId?: string;
+export async function rejectRequest(participant: {
+  participantId?: string;
   relationType?: RelationType;
 }) {
   const params = {
     path: `${env.CHAT_ROUTE}/userRelations/block`,
     options: {
       method: "PATCH" as const,
-      body: relation,
+      body: participant,
     },
   };
 
@@ -44,15 +44,15 @@ export async function rejectRequest(relation: {
   return response;
 }
 
-export async function acceptRequest(relation: {
-  relationId?: string;
+export async function acceptRequest(participant: {
+  participantId?: string;
   relationType?: RelationType;
 }) {
   const params = {
     path: `${env.CHAT_ROUTE}/userRelations/accept`,
     options: {
       method: "PATCH" as const,
-      body: relation,
+      body: participant,
     },
   };
 

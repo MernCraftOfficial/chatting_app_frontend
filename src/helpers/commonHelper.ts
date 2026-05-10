@@ -2,7 +2,7 @@ import { MessageType } from "@/app/uchat/contexts/messagesContext";
 
 export function debounce<T extends (...args: any[]) => void>(
   func: T,
-  wait: number = 500
+  wait: number = 500,
 ) {
   let timeout: ReturnType<typeof setTimeout>;
 

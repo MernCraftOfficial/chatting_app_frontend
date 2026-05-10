@@ -6,13 +6,13 @@ import { useUser } from "@/contexts/userContext";
 import { chatSocket } from "@/lib/socket.io";
 import { useCallback, useEffect, useRef } from "react";
 import { useFriends } from "./contexts/friendsContext";
-import messageApi from "@/api-calls/messageApiCalls";
 import { getUserById } from "@/api-calls/userApiCalls";
 import {
   Message,
   MessageStatus,
   useMessages,
 } from "./contexts/messagesContext";
+import messageApi from "@/api-calls/messageApiCalls";
 import env from "@/lib/env";
 
 export default function UChat() {
@@ -26,8 +26,16 @@ export default function UChat() {
       const friendId =
         message?.sender == user?._id ? message?.receiver : message?.sender;
       addMessage(friendId, message);
+
+      if (user?._id == message?.receiver) {
+        messageApi.markMessagesDelivered();
+
+        if (activeChat?._id == message?.sender) {
+          messageApi.markMessagesRead(message?.sender);
+        }
+      }
     },
-    [addFriend, addMessage, findFriend],
+    [addFriend, addMessage, findFriend, user, activeChat],
   );
 
   const handleMessageStatusChange = useCallback(
@@ -95,12 +103,6 @@ export default function UChat() {
       cleanFriendDisconnect();
     };
   }, [user, updateFriend, setActiveChat]);
-
-  useEffect(() => {
-    if (activeChat?._id) {
-      messageApi.markMessagesRead(activeChat?._id);
-    }
-  }, [activeChat]);
 
   useEffect(() => {
     const cleanMessageStatusChanged = chatSocket.onMessageStatusChanged(

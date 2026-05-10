@@ -22,7 +22,7 @@ export interface Attachment {
 }
 
 export type MessageType = "text" | "image" | "video" | "file" | "audio";
-export type MessageStatus = "pending" | "sent" | "delivered" | "read";
+export type MessageStatus = "pending" | "sent" | "received" | "read";
 export interface Message {
   _id: string;
   content: string;
@@ -40,8 +40,11 @@ export interface MessagesByUser {
   [userId: string]: Message[]; // Each userId maps to an array of messages
 }
 
+type MessageHistory = Record<string, boolean>;
+
 interface MessageContextProps {
   messages: MessagesByUser | null;
+  messageHistory: MessageHistory;
   setMessages: (messages: MessagesByUser) => void;
   addMessage: (userId: string, message: Message) => void;
   addNewFriendMessage: (userId: string, messages: Message[]) => void;
@@ -57,14 +60,15 @@ interface MessageContextProps {
   deleteMessage: (user_id: string, message_id: string) => void;
   deleteAllMessages: (user_id: string) => void;
   deleteAllUserMessages: () => void;
+  setMessageHistory: (messageHistory: MessageHistory) => void;
+  updateMessageHistory: (userId: string, value?: boolean) => void;
 }
 
 const MessageContext = createContext<MessageContextProps | null>(null);
 
 export function Provider({ children }: { children: ReactNode }) {
-  let DEFAULT_MSG = null;
-
-  const [messages, setMessages] = useState<MessagesByUser | null>(DEFAULT_MSG);
+  const [messages, setMessages] = useState<MessagesByUser | null>(null);
+  const [messageHistory, setMessageHistory] = useState<MessageHistory>({});
   const addMessage = (userId: string, message: Message) => {
     setMessages((prev) => ({
       ...prev,
@@ -129,10 +133,17 @@ export function Provider({ children }: { children: ReactNode }) {
     return null;
   };
 
+  const updateMessageHistory = (userId: string, value: boolean = true) => {
+    setMessageHistory((prev) => {
+      return { ...prev, [userId]: value };
+    });
+  };
+
   return (
     <MessageContext.Provider
       value={{
         messages,
+        messageHistory,
         updateMessage,
         updateMessageStatus,
         setMessages,
@@ -141,6 +152,8 @@ export function Provider({ children }: { children: ReactNode }) {
         deleteMessage,
         deleteAllMessages,
         deleteAllUserMessages,
+        setMessageHistory,
+        updateMessageHistory,
       }}
     >
       {children}

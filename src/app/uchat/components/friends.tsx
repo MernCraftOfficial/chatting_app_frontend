@@ -36,32 +36,34 @@ export function FriendsList() {
   const { search } = useSearch();
   const { friends, updateFriend, findFriend, addFriend } = useFriends();
   const { activeChat, setActiveChat } = useActiveChat();
-  React.useEffect(() => {
-    const cleanerFunction = chatSocket?.onFriendRequest((data: any) => {
+
+  const handleFriendRequest = React.useCallback(
+    (data: any) => {
       const friend = findFriend(data?._id);
 
-      console.log(friend, data);
-      if (friend.length == 0) {
+      console.log("Friend Request", friend, friends);
+      if (!friend) {
         addFriend(data);
       } else {
-        updateFriend(
-          { relationId: data?.relationId },
-          { requestStatus: data?.status },
-        );
+        updateFriend({ _id: data?._id }, { requestStatus: data?.status });
       }
 
-      if (data?.relationId == activeChat?.relationId) {
+      if (data?._id == activeChat?._id) {
         setActiveChat((prev) => {
           if (!prev) return prev;
-
           return { ...prev, requestStatus: data?.status };
         });
       }
-    });
+    },
+    [updateFriend, findFriend, addFriend, activeChat?._id],
+  );
+
+  React.useEffect(() => {
+    const cleanerFunction = chatSocket?.onFriendRequest(handleFriendRequest);
     return () => {
       cleanerFunction();
     };
-  }, [updateFriend, findFriend, addFriend]);
+  }, [handleFriendRequest]);
 
   let friendList = search?.searchedUser;
 
@@ -99,7 +101,6 @@ export function FriendBlock({
     username: friend?.username,
     email: friend?.email,
     requestStatus: friend?.requestStatus,
-    relationId: friend?.relationId,
     requestedBy: friend?.requestedBy,
     isGroup: false,
     status: friend?.status,
@@ -108,6 +109,7 @@ export function FriendBlock({
     language: friend?.language,
     createdAt: friend?.createdAt,
     updatedAt: friend?.updatedAt,
+    unreadMessages: friend?.unreadMessages,
   };
 
   return (
