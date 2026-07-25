@@ -1,84 +1,102 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
-// Middleware function
+
+/** Read a named cookie from a NextRequest by key name from our cookie config. */
+function getCookie(request: NextRequest, cookieName: string): string | undefined {
+  return request.cookies.get(cookieName)?.value;
+}
+
+// ─── Cookie key mapping (reads from env so renames are one-line config) ──────
+const COOKIE_KEYS = JSON.parse(
+  process.env.NEXT_PUBLIC_COOKIE_KEYS ?? '{"jwt_token":"auth_token","crypto_token":"crypto_token","otp_verified":"otp_verified"}'
+);
+const AUTH_TOKEN_COOKIE = COOKIE_KEYS.jwt_token ?? "auth_token";
+const CRYPTO_TOKEN_COOKIE = COOKIE_KEYS.crypto_token ?? "crypto_token";
+const OTP_VERIFIED_COOKIE = COOKIE_KEYS.otp_verified ?? "otp_verified";
+const JWT_SECRET = new TextEncoder().encode(process.env.JWT_AUTH_SECRET ?? "");
+const IS_PROD = process.env.NEXT_PUBLIC_APP_ENV === "prod";
+
+// ─── Middleware ───────────────────────────────────────────────────────────────
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const jwtSecret = new TextEncoder().encode(process.env.JWT_AUTH_SECRET ?? "");
-  const cookieKeys = JSON.parse(process.env.NEXT_PUBLIC_COOKIE_KEYS ?? "");
-  const auth_token = request.cookies.get(cookieKeys?.jwt_token ?? "auth_token");
+  const authToken = getCookie(request, AUTH_TOKEN_COOKIE);
+  const cryptoToken = getCookie(request, CRYPTO_TOKEN_COOKIE);
+  const otpVerified = getCookie(request, OTP_VERIFIED_COOKIE);
 
-  const crypto_token = request.cookies.get(
-    cookieKeys?.crypto_token ?? "crypto_token"
-  );
-
-  console.log("Cookies", request.cookies);
-  console.log("CryptoToken: " + crypto_token);
-  const otp_verified = request.cookies.get(
-    cookieKeys?.otp_verified ?? "otp_verified"
-  );
-
-  if (process.env.NEXT_PUBLIC_APP_ENV == "prod" && auth_token) {
+  // ════════════════════════════════════════════════════════════════════════════
+  // 1. Authenticated user — verify JWT and route to /uchat if needed
+  // ════════════════════════════════════════════════════════════════════════════
+  if (IS_PROD && authToken) {
     try {
-      const { payload } = await jwtVerify(auth_token?.value, jwtSecret);
+      const { payload } = await jwtVerify(authToken, JWT_SECRET);
 
       if (!payload) {
-        console.warn("Authentication Failed1: ", payload);
-        const res = NextResponse.redirect(new URL("/auth/signin", request.url));
-        request.cookies.getAll().forEach((cookie) => {
-          res.cookies.delete(cookie.name);
-        });
-        return;
+        return clearAllAndRedirect(request, "/auth/signin");
       }
 
-      if (!pathname.includes("uchat")) {
+      // Already authenticated and on a protected page — no redirect needed
+      if (pathname.startsWith("/uchat") || pathname.startsWith("/dashboard")) {
+        return NextResponse.next();
+      }
+
+      // Authenticated user asking for an auth page — send them home
+      if (pathname.startsWith("/auth")) {
         return NextResponse.redirect(new URL("/uchat", request.url));
       }
-    } catch (error: any) {
-      console.error("Something went wrong: ", error);
-      const res = NextResponse.redirect(new URL("/auth/signin", request.url));
-      res.cookies.delete("auth_token");
-      return res;
+
+      // Authenticated user on the root — send to dashboard
+      return NextResponse.redirect(new URL("/uchat", request.url));
+    } catch {
+      return clearAllAndRedirect(request, "/auth/signin");
     }
-  } else {
-    console.warn("Authentication Failed2:" + auth_token);
   }
 
-  if (
-    process.env.NEXT_PUBLIC_APP_ENV == "prod" &&
-    ((!crypto_token?.value &&
-      (pathname.includes("verify-otp") ||
-        pathname.includes("reset-password") ||
-        pathname.includes("verify-account"))) ||
-      (crypto_token?.value &&
-        pathname.includes("reset-password") &&
-        otp_verified?.value != "true") ||
-      (crypto_token?.value &&
-        pathname.includes("verify-otp") &&
-        otp_verified?.value == "true") ||
-      (crypto_token?.value &&
-        pathname.includes("verify-account") &&
-        otp_verified?.value == "true"))
-  ) {
-    console.log("verify-otp, reset-password, verfiy-account");
+  // ════════════════════════════════════════════════════════════════════════════
+  // 2. OTP / password-reset / account-verification guard (cryptoTokens + otp_verified)
+  // ════════════════════════════════════════════════════════════════════════════
+  if (IS_PROD) {
+    const needsCryptoToken =
+      pathname.includes("verify-otp") ||
+      pathname.includes("reset-password") ||
+      pathname.includes("verify-account");
+
+    const hasValidCryptoFlow =
+      cryptoToken &&
+      otpVerified === "true" &&
+      (pathname.includes("reset-password") || pathname.includes("verify-account"));
+
+    if (needsCryptoToken && !hasValidCryptoFlow) {
+      // Also: if user is already on verify-otp but OTP already verified → redirect
+      if (pathname.includes("verify-otp") && otpVerified === "true") {
+        return NextResponse.redirect(new URL("/auth/signin", request.url));
+      }
+    }
+  }
+
+  // ════════════════════════════════════════════════════════════════════════════
+  // 3. Unauthenticated user trying to access a protected route → /auth/signin
+  // ════════════════════════════════════════════════════════════════════════════
+  if (IS_PROD && !authToken && !pathname.startsWith("/auth")) {
     return NextResponse.redirect(new URL("/auth/signin", request.url));
   }
 
-  // Check if the user is trying to access a protected route
-  if (
-    !auth_token?.value &&
-    process.env.NEXT_PUBLIC_APP_ENV == "prod" &&
-    !pathname.includes("auth")
-  ) {
-    console.warn("Something is off", auth_token, process.env.APP_ENV, pathname);
-    return NextResponse.redirect(new URL("/auth/signin", request.url));
-  }
-
-  // Allow the request to proceed
+  // ════════════════════════════════════════════════════════════════════════════
+  // 4. Allow request through
+  // ════════════════════════════════════════════════════════════════════════════
   return NextResponse.next();
 }
 
-// Define the paths to which the middleware applies
+/**
+ * Build a response that clears all configured auth cookies then redirects.
+ */
+function clearAllAndRedirect(request: NextRequest, to: string): NextResponse {
+  const res = NextResponse.redirect(new URL(to, request.url));
+  Object.values(COOKIE_KEYS).forEach((name: string) => res.cookies.delete(name));
+  return res;
+}
+
+// ─── Matcher ──────────────────────────────────────────────────────────────────
 export const config = {
-  matcher: ["/", "/uchat/:path*", "/dashboard/:path*", "/auth/:path*"],
+  matcher: ["/", "/uchat/:path*", "/dashboard/:path*", "/auth/:path*", "/api/auth/:path*"],
 };

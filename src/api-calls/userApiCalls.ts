@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 export async function getUserBySearchValue(query: string) {
   const params: { path: string; options: fetchProps } = {
-    path: `${env.USER_ROUTE}?${query}`,
+    path: `user?${query}`,
     options: {
       method: "GET",
     },
@@ -17,7 +17,7 @@ export async function getUserBySearchValue(query: string) {
 
 export async function getUserById(id: string) {
   const params: { path: string; options: fetchProps } = {
-    path: `${env.USER_ROUTE}/${id}`,
+    path: `user/${id}`,
     options: {
       method: "GET",
     },
@@ -29,7 +29,7 @@ export async function getUserById(id: string) {
 
 export async function getFriendsDataByIds(ids: string[]) {
   const params: { path: string; options: fetchProps } = {
-    path: `${env.USER_ROUTE}/usersData?ids=${ids.join(",")}`,
+    path: `user/usersData?ids=${ids.join(",")}`,
     options: {
       method: "GET",
     },
@@ -41,7 +41,7 @@ export async function getFriendsDataByIds(ids: string[]) {
 
 export async function getGroupBySearchValue(body: any) {
   const params: { path: string; options: fetchProps } = {
-    path: env.GROUP_ROUTE,
+    path: "group/",
     options: {
       method: "GET",
       body: body,
@@ -54,7 +54,7 @@ export async function getGroupBySearchValue(body: any) {
 
 export async function userSignup(body: any) {
   const params: { path: string; options: fetchProps } = {
-    path: `${env.USER_ROUTE}/public/signup`,
+    path: `user/public/signup`,
     options: {
       method: "POST",
       body: body,
@@ -67,7 +67,7 @@ export async function userSignup(body: any) {
 
 export async function userSignin(body: any) {
   const params: { path: string; options: fetchProps } = {
-    path: `${env.USER_ROUTE}/public/signin`,
+    path: `user/public/signin`,
     options: {
       method: "POST",
       body: body,
@@ -80,7 +80,7 @@ export async function userSignin(body: any) {
 
 export async function userForgotPassword(body: any) {
   const params: { path: string; options: fetchProps } = {
-    path: `${env.USER_ROUTE}/public/forgot-password`,
+    path: `user/public/forgot-password`,
     options: {
       method: "POST",
       body: body,
@@ -93,7 +93,7 @@ export async function userForgotPassword(body: any) {
 
 export async function userOtpVerification(body: any) {
   const params: { path: string; options: fetchProps } = {
-    path: `${env.USER_ROUTE}/public/verify-otp`,
+    path: `user/public/verify-otp`,
     options: {
       method: "POST",
       body: body,
@@ -106,7 +106,7 @@ export async function userOtpVerification(body: any) {
 
 export async function userAccountVerification(body: any) {
   const params: { path: string; options: fetchProps } = {
-    path: `${env.USER_ROUTE}/public/verify-account`,
+    path: `user/public/verify-account`,
     options: {
       method: "PATCH",
       body: body,
@@ -119,7 +119,7 @@ export async function userAccountVerification(body: any) {
 
 export async function userResendOtp(query: string) {
   const params: { path: string; options: fetchProps } = {
-    path: `${env.USER_ROUTE}/public/resend-otp?${query}`,
+    path: `user/public/resend-otp?${query}`,
     options: {
       method: "GET",
     },
@@ -131,7 +131,7 @@ export async function userResendOtp(query: string) {
 
 export async function userResetPassword(body: any) {
   const params: { path: string; options: fetchProps } = {
-    path: `${env.USER_ROUTE}/public/reset-password`,
+    path: `user/public/reset-password`,
     options: {
       method: "PATCH",
       body: body,
@@ -144,7 +144,7 @@ export async function userResetPassword(body: any) {
 
 export async function userSignout() {
   const params: { path: string; options: fetchProps } = {
-    path: `${env.USER_ROUTE}/signout`,
+    path: `user/signout`,
     options: {
       method: "POST",
     },
@@ -156,7 +156,7 @@ export async function userSignout() {
 
 export async function userGetMe() {
   const params: { path: string; options: fetchProps } = {
-    path: `${env.USER_ROUTE}/me`,
+    path: `user/me`,
     options: {
       method: "GET",
     },

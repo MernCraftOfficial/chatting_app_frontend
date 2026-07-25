@@ -4,7 +4,7 @@ import { RelationType, RequestStatus, Response } from "@/types/common";
 
 export async function getFriends() {
   const params = {
-    path: `${env.CHAT_ROUTE}/userRelations?relationType=friend`,
+    path: `chat/userRelations?relationType=friend`,
     options: {
       method: "GET" as const,
     },
@@ -17,7 +17,7 @@ export async function getFriends() {
 export async function createFriendRequest(participantB: string) {
   const body = { participantB, relationType: "friend" };
   const params = {
-    path: `${env.CHAT_ROUTE}/userRelations`,
+    path: `chat/userRelations`,
     options: {
       method: "POST" as const,
       body,
@@ -33,7 +33,7 @@ export async function rejectRequest(participant: {
   relationType?: RelationType;
 }) {
   const params = {
-    path: `${env.CHAT_ROUTE}/userRelations/block`,
+    path: `chat/userRelations/block`,
     options: {
       method: "PATCH" as const,
       body: participant,
@@ -49,7 +49,7 @@ export async function acceptRequest(participant: {
   relationType?: RelationType;
 }) {
   const params = {
-    path: `${env.CHAT_ROUTE}/userRelations/accept`,
+    path: `chat/userRelations/accept`,
     options: {
       method: "PATCH" as const,
       body: participant,

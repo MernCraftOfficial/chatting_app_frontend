@@ -21,6 +21,8 @@ import { useQuery } from "@/contexts/queryContext";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import env from "@/lib/env";
+import GoogleButton from "@/components/googleButton";
+import { googleAuth } from "@/api-calls/socialAuthApiCalls";
 
 export default function Signup() {
   const [email, setEmail] = useState("");
@@ -50,7 +52,6 @@ export default function Signup() {
       return;
     }
 
-    // Basic validation
     if (!email) {
       toast("Form Validation", {
         description: "Email is required",
@@ -78,6 +79,44 @@ export default function Signup() {
     }
   };
 
+  /**
+   * Handle a successful Google OAuth sign-in.
+   * The `credentialResponse.credential` value IS the raw Google ID token
+   * (a signed JWT).  We POST it to our internal route to verify, upsert the
+   * user, and set the auth session cookie.
+   */
+  const handleGoogleSuccess = async (credentialResponse: {
+    credential?: string;
+  }) => {
+    const credential = credentialResponse.credential;
+    if (!credential) {
+      toast("Google Sign-In", {
+        description: "No credential returned from Google.",
+      });
+      return;
+    }
+
+    try {
+      const response = await call(() => googleAuth({ credential }));
+
+      if (response?.success) {
+        if (env.BYPASS_VERIFICATION) {
+          router.replace("/dashboard");
+        } else {
+          router.replace("verify-account");
+        }
+      }
+    } catch {
+      toast("Network Error", {
+        description: "Could not reach authentication server.",
+      });
+    }
+  };
+
+  const handleGoogleError = (err: string) => {
+    toast("Google Sign-In Cancelled", { description: err });
+  };
+
   return (
     <div className="flex h-[inherit] items-center justify-center p-4">
       <Card className="w-full md:min-w-[425px]">
@@ -89,6 +128,22 @@ export default function Signup() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
+            {/* ─── Google OAuth divider ─────────────────────────────────────── */}
+            <div className="flex flex-col gap-5 justify-center items-center">
+              <GoogleButton
+                onSuccess={handleGoogleSuccess}
+                onError={handleGoogleError}
+                className="w-full"
+              />
+              <div className="w-full flex items-center px-1 pointer-events-none">
+                <div className="h-px bg-border w-full" />
+                <span className="mx-3 text-xs text-muted-foreground bg-card px-1 whitespace-nowrap">
+                  or continue with email
+                </span>
+                <div className="h-px bg-border w-full" />
+              </div>
+            </div>
+
             <div className="space-y-2">
               <Label htmlFor="username">Username</Label>
               <div className="relative">
@@ -172,7 +227,7 @@ export default function Signup() {
               </div>
             </div>
 
-            <Button type="submit" className="w-full">
+            <Button type="submit" className="w-full" disabled={loading}>
               {loading ? <Loader /> : "Sign up"}
             </Button>
 

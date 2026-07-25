@@ -5,7 +5,7 @@ import { Response } from "@/types/common";
 
 export async function getMessagesByReceiverId(receiver: string) {
   const params = {
-    path: `${env.CHAT_ROUTE}/messages/${receiver}`,
+    path: `chat/messages/${receiver}`,
     options: {
       method: "GET" as const,
     },
@@ -17,7 +17,7 @@ export async function getMessagesByReceiverId(receiver: string) {
 
 export async function createMessageForReceiver(message: Partial<Message>) {
   const params = {
-    path: `${env.CHAT_ROUTE}/message/${message?.receiver}`,
+    path: `chat/message/${message?.receiver}`,
     options: {
       method: "POST" as const,
       body: message,
@@ -32,7 +32,7 @@ export async function markMessagesDelivered(
   checkCountBeforeMarkingDelivered = false,
 ) {
   const params = {
-    path: `${env.CHAT_ROUTE}/messages/received`,
+    path: `chat/messages/received`,
     options: {
       method: "PATCH" as const,
       body: { receivedAt: new Date().toISOString() },
@@ -54,7 +54,7 @@ export async function markMessagesDelivered(
 
 export async function markMessagesRead(sender: string) {
   const params = {
-    path: `${env.CHAT_ROUTE}/messages/read`,
+    path: `chat/messages/read`,
     options: {
       method: "PATCH" as const,
       body: { sender },
@@ -67,7 +67,7 @@ export async function markMessagesRead(sender: string) {
 
 export async function getUndeliveredMessageCount(messageStatus: MessageStatus) {
   const params = {
-    path: `${env.CHAT_ROUTE}/messages/${messageStatus}/count`,
+    path: `chat/messages/${messageStatus}/count`,
     options: {
       method: "GET" as const,
     },
