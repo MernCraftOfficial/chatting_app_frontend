@@ -40,7 +40,7 @@ import { useQuery } from "@/contexts/queryContext";
 
 export function ChatArea() {
   const { activeChat, setActiveChat } = useActiveChat();
-  const { friends } = useFriends();
+  const { friends, updateUnreadMessageCount } = useFriends();
   const { messages } = useMessages();
   const { user } = useUser();
   const bottomRef = useRef<HTMLDivElement | null>(null);
@@ -55,8 +55,9 @@ export function ChatArea() {
   useEffect(() => {
     if (activeChat?._id && activeChat?.unreadMessages) {
       messageApi.markMessagesRead(activeChat?._id);
+      updateUnreadMessageCount({ _id: activeChat?._id }, 0);
     }
-  }, [activeChat]);
+  }, [activeChat, updateUnreadMessageCount]);
 
   if (!activeChat) {
     return <NoActiveChat />;

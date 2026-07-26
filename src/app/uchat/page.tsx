@@ -18,7 +18,8 @@ import env from "@/lib/env";
 export default function UChat() {
   const { activeChat, setActiveChat } = useActiveChat();
   const { user } = useUser();
-  const { addFriend, findFriend, updateFriend } = useFriends();
+  const { addFriend, findFriend, updateFriend, updateUnreadMessageCount } =
+    useFriends();
   const { addMessage, updateMessageStatus } = useMessages();
 
   const handlePrivateMessage = useCallback(
@@ -32,10 +33,19 @@ export default function UChat() {
 
         if (activeChat?._id == message?.sender) {
           messageApi.markMessagesRead(message?.sender);
+        } else {
+          updateUnreadMessageCount({ _id: message?.sender }, 1);
         }
       }
     },
-    [addFriend, addMessage, findFriend, user, activeChat],
+    [
+      addFriend,
+      addMessage,
+      updateUnreadMessageCount,
+      findFriend,
+      user,
+      activeChat,
+    ],
   );
 
   const handleMessageStatusChange = useCallback(

@@ -114,7 +114,10 @@ function ApiSearch({ activeTab }: { activeTab: String }) {
     (async () => {
       const response = await userRelationApi.createFriendRequest(friend?._id);
       if (response?.success) {
-        addFriend(friend);
+        addFriend({
+          ...friend,
+          requestStatus: response?.data?.status,
+        });
         const newApiSearch = apiSearch?.filter((f: Friend) => {
           return f._id !== friend._id;
         });

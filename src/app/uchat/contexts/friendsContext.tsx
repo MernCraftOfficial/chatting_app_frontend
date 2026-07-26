@@ -38,11 +38,11 @@ interface FriendContextProps {
   blockFriend: (id: string) => null | void;
   findFriend: (id: string) => boolean;
   updateFriend: (unique: UniqueId, data: Partial<Friend>) => null | void;
+  updateUnreadMessageCount: (unique: UniqueId, count: number) => null | void;
 }
 
 export function Provider({ children }: { children: ReactNode }) {
   const [friends, setFriends] = useState<Friend[] | []>([]);
-  const { user } = useUser();
   const addFriend = (friend: Friend) => {
     setFriends((prev) => {
       const friendExist = prev?.some((fr) => friend._id === fr._id) ?? false;
@@ -75,6 +75,27 @@ export function Provider({ children }: { children: ReactNode }) {
       });
     });
   };
+
+  const updateUnreadMessageCount = useCallback(
+    (unique: UniqueId, count: number) => {
+      const uniqueKey = Object.keys(unique)[0] as keyof Friend;
+      setFriends((prev) => {
+        return prev?.map((friend) => {
+          if (friend?.[uniqueKey] === unique?.[uniqueKey]) {
+            return {
+              ...friend,
+              unreadMessages:
+                (friend?.unreadMessages ?? 0) +
+                (count == 0 ? -(friend?.unreadMessages ?? 0) : count),
+            };
+          }
+
+          return friend;
+        });
+      });
+    },
+    [friends],
+  );
 
   const findFriend = useCallback(
     (id: string) => {
@@ -120,6 +141,7 @@ export function Provider({ children }: { children: ReactNode }) {
         blockFriend,
         findFriend,
         updateFriend,
+        updateUnreadMessageCount,
       }}
     >
       {children}

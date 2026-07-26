@@ -12,23 +12,12 @@ import { FriendStatus, RequestStatus, Username } from "@/types/common";
 import env from "@/lib/env";
 import { useMessages } from "./messagesContext";
 import { getMessagesByReceiverId } from "@/api-calls/messageApiCalls";
-export interface ActiveChat {
-  _id: string;
-  username?: Username;
-  email?: string;
+import { Friend } from "./friendsContext";
+export interface ActiveChat extends Friend {
   title?: string;
   description?: string;
-  unreadMessages?: number;
-  requestStatus?: RequestStatus;
-  requestedBy?: string;
   isGroup: boolean;
-  status?: FriendStatus;
   members?: Array<string>;
-  profilePictureUrl?: string;
-  lastSeen?: Date;
-  language?: string;
-  createdAt?: Date;
-  updatedAt?: Date;
 }
 
 interface ActiveChatContextProps {
