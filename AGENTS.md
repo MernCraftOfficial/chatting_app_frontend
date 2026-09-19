@@ -36,6 +36,34 @@ Sockets & realtime contract (important)
 - Token handling: chatSocket injects a JWT cookie key (env.COOKIE_KEYS.jwt_token) into the socket query before connecting. Do not log or leak tokens.
 - Socket events the frontend listens to include: privateMessage, messageStatusChanged, friendConnect, friendDisconnect — check src/app/uchat/page.tsx and socket manager for handlers.
 
+Example socket events and payloads (frontend expectations)
+- privateMessage (when another user sends a private message)
+  {
+    "_id": "613a1f9b8f1b2c001234abcd",
+    "sender": "611a1f9b8f1b2c001234abce",
+    "receiver": "611a1f9b8f1b2c001234abcf",
+    "content": "Hello!",
+    "messageType": "text",
+    "messageStatus": "sent",
+    "createdAt": "2026-09-06T08:00:00.000Z",
+    "receivedAt": "2026-09-06T08:00:05.000Z"
+  }
+
+- messageStatusChanged (update delivered/read status)
+  {
+    "receiver": "611a1f9b8f1b2c001234abcf",
+    "messageStatus": "read",
+    "receivedAt": "2026-09-06T08:01:00.000Z"
+  }
+
+- friendConnect / friendDisconnect
+  {
+    "_id": "611a1f9b8f1b2c001234abcf",
+    "status": "active"
+  }
+
+Frontend developers should treat these payloads as illustrative and confirm the authoritative shapes in the backend controllers/sockets before making breaking changes.
+
 API usage patterns
 - API calls use customFetch which calls `/api/<path>`; next.config.mjs rewrites these to the API gateway. Do not hard-code backend host URLs in the frontend; use env keys instead.
 - All API responses are expected to be JSON with a consistent Response shape — customFetch handles error toasts.
