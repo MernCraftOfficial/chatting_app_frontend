@@ -3,13 +3,17 @@ import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 
 /** Read a named cookie from a NextRequest by key name from our cookie config. */
-function getCookie(request: NextRequest, cookieName: string): string | undefined {
+function getCookie(
+  request: NextRequest,
+  cookieName: string,
+): string | undefined {
   return request.cookies.get(cookieName)?.value;
 }
 
 // ─── Cookie key mapping (reads from env so renames are one-line config) ──────
 const COOKIE_KEYS = JSON.parse(
-  process.env.NEXT_PUBLIC_COOKIE_KEYS ?? '{"jwt_token":"auth_token","crypto_token":"crypto_token","otp_verified":"otp_verified"}'
+  process.env.NEXT_PUBLIC_COOKIE_KEYS ??
+    '{"jwt_token":"auth_token","crypto_token":"crypto_token","otp_verified":"otp_verified"}',
 );
 const AUTH_TOKEN_COOKIE = COOKIE_KEYS.jwt_token ?? "auth_token";
 const CRYPTO_TOKEN_COOKIE = COOKIE_KEYS.crypto_token ?? "crypto_token";
@@ -32,23 +36,29 @@ export async function middleware(request: NextRequest) {
       const { payload } = await jwtVerify(authToken, JWT_SECRET);
 
       if (!payload) {
-        return clearAllAndRedirect(request, "/auth/signin");
+        return clearAllAndRedirect(request, "/uauth/signin");
       }
 
       // Already authenticated and on a protected page — no redirect needed
-      if (pathname.startsWith("/uchat") || pathname.startsWith("/dashboard")) {
+      if (
+        pathname.startsWith("/uchat") ||
+        pathname.startsWith("/useller") ||
+        pathname.startsWith("/uadmin") ||
+        pathname.startsWith("/usuperadmin") ||
+        pathname.startsWith("/ucustomer")
+      ) {
         return NextResponse.next();
       }
 
       // Authenticated user asking for an auth page — send them home
       if (pathname.startsWith("/auth")) {
-        return NextResponse.redirect(new URL("/uchat", request.url));
+        return NextResponse.redirect(new URL("/ustorefront", request.url));
       }
 
       // Authenticated user on the root — send to dashboard
-      return NextResponse.redirect(new URL("/uchat", request.url));
+      return NextResponse.redirect(new URL("/ustorefront", request.url));
     } catch {
-      return clearAllAndRedirect(request, "/auth/signin");
+      return clearAllAndRedirect(request, "/uauth/signin");
     }
   }
 
@@ -64,21 +74,22 @@ export async function middleware(request: NextRequest) {
     const hasValidCryptoFlow =
       cryptoToken &&
       otpVerified === "true" &&
-      (pathname.includes("reset-password") || pathname.includes("verify-account"));
+      (pathname.includes("reset-password") ||
+        pathname.includes("verify-account"));
 
     if (needsCryptoToken && !hasValidCryptoFlow) {
       // Also: if user is already on verify-otp but OTP already verified → redirect
       if (pathname.includes("verify-otp") && otpVerified === "true") {
-        return NextResponse.redirect(new URL("/auth/signin", request.url));
+        return NextResponse.redirect(new URL("/uauth/signin", request.url));
       }
     }
   }
 
   // ════════════════════════════════════════════════════════════════════════════
-  // 3. Unauthenticated user trying to access a protected route → /auth/signin
+  // 3. Unauthenticated user trying to access a protected route → /uauth/signin
   // ════════════════════════════════════════════════════════════════════════════
-  if (IS_PROD && !authToken && !pathname.startsWith("/auth")) {
-    return NextResponse.redirect(new URL("/auth/signin", request.url));
+  if (IS_PROD && !authToken && !pathname.startsWith("/uauth")) {
+    return NextResponse.redirect(new URL("/uauth/signin", request.url));
   }
 
   // ════════════════════════════════════════════════════════════════════════════
@@ -92,11 +103,21 @@ export async function middleware(request: NextRequest) {
  */
 function clearAllAndRedirect(request: NextRequest, to: string): NextResponse {
   const res = NextResponse.redirect(new URL(to, request.url));
-  Object.values(COOKIE_KEYS).forEach((name: string) => res.cookies.delete(name));
+  (Object.values(COOKIE_KEYS) as string[]).forEach((name) =>
+    res.cookies.delete(name),
+  );
   return res;
 }
 
 // ─── Matcher ──────────────────────────────────────────────────────────────────
 export const config = {
-  matcher: ["/", "/uchat/:path*", "/dashboard/:path*", "/auth/:path*", "/api/auth/:path*"],
+  matcher: [
+    "/",
+    "/uchat/:path*",
+    "/useller/:path*",
+    "/uadmin/:path*",
+    "/usuperadmin/:path*",
+    "/ucustomer/:path*",
+    "/uauth/:path*",
+  ],
 };
